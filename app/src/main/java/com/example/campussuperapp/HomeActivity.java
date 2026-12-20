@@ -99,18 +99,12 @@ public class HomeActivity extends AppCompatActivity {
                 return true;
             }
 
-            // Neeche wali bar ka Map -> Campus map fragment
-            if (itemId == R.id.nav_map) {
-                openMap();
-                return true;
-            }
-
             if (itemId == R.id.nav_events) {
                 startActivity(new Intent(HomeActivity.this, EventsActivity.class));
                 return true;
             }
 
-            if (itemId == R.id.nav_map) {
+            if (itemId == R.id.nav_timetable) {
                 startActivity(new Intent(HomeActivity.this, TimetableActivity.class));
                 return true;
             }
