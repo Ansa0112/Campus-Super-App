@@ -290,6 +290,10 @@ public class MyComplaintsActivity extends AppCompatActivity {
         parent.addView(row);
     }
 
+
+    //Converts density-independent pixels (dp) into actual screen pixels.
+    //It helps maintain consistent sizing across devices with different screen densities.
+
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
