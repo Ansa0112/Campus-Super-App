@@ -114,8 +114,8 @@ public class CreateAnnouncementActivity extends AppCompatActivity {
 
         tilTitle.setError(null);
         tilDescription.setError(null);
-        if (title.length() < 5) { tilTitle.setError("Title must be at least 5 characters"); return; }
-        if (desc.length() < 10) { tilDescription.setError("Please write at least 10 characters"); return; }
+        if (!AnnouncementValidation.isValidTitle(title)) { tilTitle.setError("Title must be at least 5 characters"); return; }
+        if (!AnnouncementValidation.isValidDescription(desc)) { tilDescription.setError("Please write at least 10 characters"); return; }
 
         Announcement a = new Announcement();
         a.setId(editId);
