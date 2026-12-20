@@ -76,6 +76,11 @@ public class AdminHomeActivity extends AppCompatActivity {
                     return true;
                 }
 
+                if (itemId == R.id.nav_timetable) {
+                    startActivity(new Intent(AdminHomeActivity.this, TimetableActivity.class));
+                    return true;
+                }
+
                 if (itemId == R.id.nav_issues) {
                     openComplaints();
                     return true;
