@@ -43,6 +43,9 @@ public class AdminHomeActivity extends AppCompatActivity {
 
         findViewById(R.id.btnReviewComplaints).setOnClickListener(v -> openComplaints());
 
+        findViewById(R.id.btnManageTimetable).setOnClickListener(v ->
+                startActivity(new Intent(this, AdminTimetableActivity.class)));
+
         feed = new HomeFeed(this);
         findViewById(R.id.btnNewAnnouncement).setOnClickListener(v ->
                 startActivity(new Intent(this, CreateAnnouncementActivity.class)));

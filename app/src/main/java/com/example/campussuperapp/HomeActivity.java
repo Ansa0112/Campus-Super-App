@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -54,6 +55,12 @@ public class HomeActivity extends AppCompatActivity {
         View btnEvents = findViewById(R.id.btnEvents);
         if (btnEvents != null) {
             btnEvents.setOnClickListener(v -> startActivity(new Intent(HomeActivity.this, EventsActivity.class)));
+        }
+
+        View btnMakeupBooking = findViewById(R.id.btnMakeupBooking);
+        if (btnMakeupBooking != null) {
+            btnMakeupBooking.setOnClickListener(v ->
+                    startActivity(new Intent(HomeActivity.this, FacultyMakeupBookingActivity.class)));
         }
 
         View tvSeeAllEvents = findViewById(R.id.tvSeeAllEvents);
@@ -107,11 +114,6 @@ public class HomeActivity extends AppCompatActivity {
 
             if (itemId == R.id.nav_events) {
                 startActivity(new Intent(HomeActivity.this, EventsActivity.class));
-                return true;
-            }
-
-            if (itemId == R.id.nav_map) {
-                startActivity(new Intent(HomeActivity.this, TimetableActivity.class));
                 return true;
             }
 

@@ -1,0 +1,202 @@
+day,slotId,roomId,course,section,teacher,department
+Monday,s1,lh_43,Makeup,BSSE_7C,,Department of Software Engineering
+Monday,s2,lh_43,Understanding of the Holy Quran-II,BSCE_3C,Muhammad Athar Rafique,Department of Computer Engineering
+Monday,s3,lh_43,DSA,BSCS_3A,Ms. Sehrish Bibi,Department of Computer Science
+Monday,s4,lh_43,Intro to Marketing,BSSE_5B,Noorulain Anwar,Department of Software Engineering
+Monday,s1,lh_44,English-I,BSCS_1B,VF-Ms. Noor us Saba,Department of Computer Science
+Monday,s2,lh_44,English-I,BSCS_1A,VF-Ms. Noor us Saba,Department of Computer Science
+Monday,s3,lh_44,Statistics,BSSE_5B,VF-M. Usman Javed,Department of Software Engineering
+Monday,s1,lh_23,Discrete Structures,SE_1C,Dr. Marya Zahid,Department of Software Engineering
+Monday,s2,lh_23,DSA,BSCS_3B,Ms. Sehrish Bibi,Department of Computer Science
+Monday,s3,lh_23,OS (2 Crd),BSCS_5A,Mr. Shujat Hussain,Department of Computer Science
+Monday,s4,lh_23,OS (2 Crd),BSCS_5A,Mr. Shujat Hussain,Department of Computer Science
+Monday,s5,lh_23,Statistics,BSSE_5A,VF-M. Usman Javed,Department of Software Engineering
+Monday,s1,lh_24,Understanding of the Holy Quran-II,BSCS_3B,Muhammad Athar Rafique,Department of Computer Science
+Monday,s2,lh_24,SE,BSCS_3A,Ms. Aania Majeed,Department of Computer Science
+Monday,s3,lh_24,Software Engineering,BSSE_3B,Ms. Nida Tasneem,Department of Software Engineering
+Monday,s4,lh_24,Statistics,BSCS_5C,VF-M. Usman Javed,Department of Computer Science
+Monday,s5,lh_24,Intro to Marketing,BSCS_5A,Noorulain Anwar,Department of Computer Science
+Monday,s1,lh_25,PF,BSCS_1A,Dr. Arif Jamal,Department of Computer Science
+Monday,s2,lh_25,PF,BSCS_1B,Dr. Arif Jamal,Department of Computer Science
+Monday,s3,lh_25,Calculus-I,SE_1B,Ms. Waqar-un-Nisa,Department of Software Engineering
+Monday,s4,lh_25,Expository Writing,BSSE_3A,VF-Faiza Anwar,Department of Software Engineering
+Monday,s5,lh_25,Foundation Math-1,BS_SECS_1,Ms. Naila Shoukat,Department of Computer Science
+Monday,s2,lh_26,PF,SE_1C,Mr. Talha Ahmed,Department of Software Engineering
+Monday,s3,lh_26,Expository Writing,BSSE_3B,VF-Faiza Anwar,Department of Software Engineering
+Monday,s4,lh_26,SE,BSSE_3B,Ms. Aania Majeed,Department of Software Engineering
+Monday,s5,lh_26,OOP,BSCSSE_3,Ms. Sameen Akhtar,Department of Computer Science
+Monday,s1,lh_27,DSA,BSCS_3C,Dr. Imran Daud,Department of Computer Science
+Monday,s2,lh_27,DSA,BSSE_3B,Dr. Imran Daud,Department of Software Engineering
+Monday,s3,lh_27,Technical & Business Writing,BSSE_7,VF-Ms. Noor us Saba,Department of Software Engineering
+Monday,s4,lh_27,DSA,BSSE_3A,Ms. Noushin Mazhar,Department of Software Engineering
+Monday,s5,lh_27,Makeup,SE_1C,,Department of Software Engineering
+Monday,s1,lh_28,Makeup,BSCS_3B,,Department of Computer Science
+Monday,s2,lh_28,Calculus-I,SE_1A,Ms. Waqar-un-Nisa,Department of Software Engineering
+Monday,s3,lh_28,Expository Writing,BSSE_3A,VF-Faisal Khan,Department of Software Engineering
+Monday,s4,lh_28,Expository Writing,BSSE_3B,VF-Faisal Khan,Department of Software Engineering
+Monday,s1,lh_42,Cloud Computing,BSCS_7,Ms. Amna Awais,Department of Computer Science
+Monday,s3,lh_42,Applied Physics,BSCE_3C,VF-Ayesha Siddiqa,Department of Computer Engineering
+Monday,s4,lh_42,Applied Physics,BSSE_3C,VF-Ayesha Siddiqa,Department of Software Engineering
+Monday,s2,lh_52,Analysis of Algorithms,BSCS_7,Dr. Sadia Rubab,Department of Computer Science
+Monday,s3,lh_52,Introduction to Marketing,BSSE_7C,VF-Saima Nazeer,Department of Software Engineering
+Monday,s4,lh_52,Introduction to Marketing,BSSE_7B,VF-Saima Nazeer,Department of Software Engineering
+Monday,s5,lh_52,Introduction to Marketing,BSSE_7A,VF-Saima Nazeer,Department of Software Engineering
+Monday,s1,lab_2,Electronics Lab,BEE_2A,Dummy Faculty EE-1,Department of Electrical Engineering
+Monday,s2,lab_2,Digital Logic Design Lab,BSCE_1A,Dummy Faculty CPE-2,Department of Computer Engineering
+Monday,s2,lab_3,Engineering Drawing Lab,BET_5A,Dummy Faculty ET-4,Department of Engineering Technology
+Monday,s3,lab_1,Thermodynamics Lab,BET_7A,Dummy Faculty ET-2,Department of Engineering Technology
+Monday,s3,lab_3,Software Design Lab,BSSE_7B,Dummy Faculty SE-1,Department of Software Engineering
+Monday,s4,lab_1,Computer Networks Lab,BSCS_7B,Dummy Faculty CS-3,Department of Computer Science
+Monday,s5,lab_3,Thermodynamics Lab,BET_7C,Dummy Faculty ET-3,Department of Engineering Technology
+Tuesday,s1,lab_3,Software Testing Lab,BSSE_1A,Dummy Faculty SE-1,Department of Software Engineering
+Tuesday,s1,lh_23,Computer Architecture,BSCE_4B,Dummy Faculty CPE-3,Department of Computer Engineering
+Tuesday,s1,lh_26,Research Methods,BSPSY_7A,Dummy Faculty PSY-2,Department of Psychology
+Tuesday,s1,lh_42,Software Design,BSSE_5C,Dummy Faculty SE-3,Department of Software Engineering
+Tuesday,s1,lh_43,FinTech Fundamentals,BBAF_2B,Dummy Faculty BAF-3,Department of Business Analytics & FinTech
+Tuesday,s1,lh_44,Engineering Drawing,BET_5C,Dummy Faculty ET-2,Department of Engineering Technology
+Tuesday,s1,lh_52,Statistics for Business,BBAF_6B,Dummy Faculty BAF-2,Department of Business Analytics & FinTech
+Tuesday,s2,lab_1,Software Project Management Lab,BSSE_5B,Dummy Faculty SE-4,Department of Software Engineering
+Tuesday,s2,lab_3,Software Requirements Lab,BSSE_7A,Dummy Faculty SE-2,Department of Software Engineering
+Tuesday,s2,lh_23,Software Project Management,BSSE_3C,Dummy Faculty SE-1,Department of Software Engineering
+Tuesday,s2,lh_25,Animation Basics,BSCA_7C,Dummy Faculty CA-3,Department of Computer Arts
+Tuesday,s2,lh_26,Cost Accounting,BAF_4A,Dummy Faculty AF-3,Department of Accounting & Finance
+Tuesday,s2,lh_42,Web Engineering,BSSE_5A,Dummy Faculty SE-3,Department of Software Engineering
+Tuesday,s2,lh_52,Film Appreciation,BSMC_2C,Dummy Faculty MCS-2,Department of Media & Communication Studies
+Tuesday,s3,lab_2,Animation Basics Lab,BSCA_4C,Dummy Faculty CA-4,Department of Computer Arts
+Tuesday,s3,lab_3,Software Requirements Lab,BSSE_3A,Dummy Faculty SE-2,Department of Software Engineering
+Tuesday,s3,lh_23,Data Visualization,BBAF_5A,Dummy Faculty BAF-4,Department of Business Analytics & FinTech
+Tuesday,s3,lh_24,Statistics for Business,BBAF_2A,Dummy Faculty BAF-1,Department of Business Analytics & FinTech
+Tuesday,s3,lh_26,Taxation,BAF_7C,Dummy Faculty AF-1,Department of Accounting & Finance
+Tuesday,s3,lh_42,Corporate Finance,BAF_7A,Dummy Faculty AF-2,Department of Accounting & Finance
+Tuesday,s3,lh_43,Programming Fundamentals,BSCS_6C,Dummy Faculty CS-1,Department of Computer Science
+Tuesday,s3,lh_44,Computer Networks,BSCS_1C,Dummy Faculty CS-2,Department of Computer Science
+Tuesday,s3,lh_52,Graphic Design,BSCA_2B,Dummy Faculty CA-2,Department of Computer Arts
+Tuesday,s4,lab_1,Software Requirements Lab,BSSE_4C,Dummy Faculty SE-1,Department of Software Engineering
+Tuesday,s4,lab_2,Engineering Drawing Lab,BET_1A,Dummy Faculty ET-2,Department of Engineering Technology
+Tuesday,s4,lab_3,Computer Architecture Lab,BSCE_7B,Dummy Faculty CPE-1,Department of Computer Engineering
+Tuesday,s4,lh_23,Operating Systems,BSCS_6C,Dummy Faculty CS-1,Department of Computer Science
+Tuesday,s4,lh_25,Film Appreciation,BSMC_5C,Dummy Faculty MCS-2,Department of Media & Communication Studies
+Tuesday,s4,lh_26,Digital Illustration,BSCA_7A,Dummy Faculty CA-1,Department of Computer Arts
+Tuesday,s4,lh_27,Developmental Psychology,BSPSY_4A,Dummy Faculty PSY-2,Department of Psychology
+Tuesday,s4,lh_28,Web Technologies,BSCS_6B,Dummy Faculty CS-4,Department of Computer Science
+Tuesday,s4,lh_42,Software Requirements,BSSE_5A,Dummy Faculty SE-3,Department of Software Engineering
+Tuesday,s4,lh_43,Artificial Intelligence,BSCS_3B,Dummy Faculty CS-3,Department of Computer Science
+Tuesday,s4,lh_44,Academic Writing,BSENG_2A,Dummy Faculty ENG-3,Department of English
+Tuesday,s4,lh_52,Principles of Management,BBA_2B,Dummy Faculty MS-3,Department of Management Sciences
+Tuesday,s5,lab_1,Thermodynamics Lab,BET_5C,Dummy Faculty ET-1,Department of Engineering Technology
+Tuesday,s5,lh_23,Journalism,BSMC_6B,Dummy Faculty MCS-2,Department of Media & Communication Studies
+Tuesday,s5,lh_26,Engineering Drawing,BET_1C,Dummy Faculty ET-4,Department of Engineering Technology
+Tuesday,s5,lh_28,Marketing Management,BBA_6B,Dummy Faculty MS-2,Department of Management Sciences
+Tuesday,s5,lh_44,Signals and Systems,BEE_1A,Dummy Faculty EE-2,Department of Electrical Engineering
+Tuesday,s5,lh_52,Financial Accounting,BAF_1A,Dummy Faculty AF-2,Department of Accounting & Finance
+Wednesday,s1,lh_23,Digital Logic Design,BSCE_3C,Dummy Faculty CPE-4,Department of Computer Engineering
+Wednesday,s1,lh_27,Electronics,BEE_4A,Dummy Faculty EE-2,Department of Electrical Engineering
+Wednesday,s1,lh_42,Cost Accounting,BAF_3A,Dummy Faculty AF-1,Department of Accounting & Finance
+Wednesday,s1,lh_43,Circuit Analysis,BEE_3B,Dummy Faculty EE-1,Department of Electrical Engineering
+Wednesday,s1,lh_52,Artificial Intelligence,BSCS_2A,Dummy Faculty CS-4,Department of Computer Science
+Wednesday,s2,lab_1,Software Design Lab,BSSE_1C,Dummy Faculty SE-2,Department of Software Engineering
+Wednesday,s2,lab_2,Circuit Analysis Lab,BEE_7B,Dummy Faculty EE-3,Department of Electrical Engineering
+Wednesday,s2,lh_23,Business Communication,BBA_5C,Dummy Faculty MS-1,Department of Management Sciences
+Wednesday,s2,lh_24,Journalism,BSMC_3A,Dummy Faculty MCS-4,Department of Media & Communication Studies
+Wednesday,s2,lh_25,3D Modeling,BSCA_3B,Dummy Faculty CA-1,Department of Computer Arts
+Wednesday,s2,lh_43,Animation Basics,BSCA_1A,Dummy Faculty CA-3,Department of Computer Arts
+Wednesday,s2,lh_44,Engineering Drawing,BET_1C,Dummy Faculty ET-4,Department of Engineering Technology
+Wednesday,s2,lh_52,Thermodynamics,BET_6B,Dummy Faculty ET-3,Department of Engineering Technology
+Wednesday,s3,lab_1,Control Systems Lab,BEE_2A,Dummy Faculty EE-4,Department of Electrical Engineering
+Wednesday,s3,lab_3,3D Modeling Lab,BSCA_5C,Dummy Faculty CA-3,Department of Computer Arts
+Wednesday,s3,lh_24,Statistics for Business,BBAF_6A,Dummy Faculty BAF-4,Department of Business Analytics & FinTech
+Wednesday,s3,lh_42,Research Methods,BSPSY_1A,Dummy Faculty PSY-3,Department of Psychology
+Wednesday,s3,lh_43,Computer Networks,BSCS_3A,Dummy Faculty CS-4,Department of Computer Science
+Wednesday,s3,lh_52,Computer Architecture,BSCE_1A,Dummy Faculty CPE-2,Department of Computer Engineering
+Wednesday,s4,lh_27,Academic Writing,BSENG_1C,Dummy Faculty ENG-2,Department of English
+Wednesday,s4,lh_42,Power Systems,BEE_6C,Dummy Faculty EE-3,Department of Electrical Engineering
+Wednesday,s4,lh_43,Developmental Psychology,BSPSY_6C,Dummy Faculty PSY-4,Department of Psychology
+Wednesday,s4,lh_44,Computer Architecture,BSCE_6C,Dummy Faculty CPE-1,Department of Computer Engineering
+Wednesday,s5,lh_24,Software Testing,BSSE_2B,Dummy Faculty SE-3,Department of Software Engineering
+Wednesday,s5,lh_25,Digital Illustration,BSCA_2A,Dummy Faculty CA-2,Department of Computer Arts
+Wednesday,s5,lh_26,Electronics,BEE_1B,Dummy Faculty EE-4,Department of Electrical Engineering
+Wednesday,s5,lh_27,Statistics for Business,BBAF_1A,Dummy Faculty BAF-4,Department of Business Analytics & FinTech
+Wednesday,s5,lh_28,Media Studies,BSMC_7C,Dummy Faculty MCS-4,Department of Media & Communication Studies
+Wednesday,s5,lh_42,Organizational Behavior,BBA_7B,Dummy Faculty MS-4,Department of Management Sciences
+Wednesday,s5,lh_43,Graphic Design,BSCA_2C,Dummy Faculty CA-4,Department of Computer Arts
+Wednesday,s5,lh_44,Embedded Systems,BSCE_7C,Dummy Faculty CPE-4,Department of Computer Engineering
+Wednesday,s5,lh_52,Linguistics,BSENG_4A,Dummy Faculty ENG-3,Department of English
+Thursday,s1,lab_1,Artificial Intelligence Lab,BSCS_3C,Dummy Faculty CS-4,Department of Computer Science
+Thursday,s1,lh_23,Financial Accounting,BAF_1C,Dummy Faculty AF-4,Department of Accounting & Finance
+Thursday,s1,lh_24,Data Visualization,BBAF_1B,Dummy Faculty BAF-4,Department of Business Analytics & FinTech
+Thursday,s1,lh_25,FinTech Fundamentals,BBAF_3B,Dummy Faculty BAF-3,Department of Business Analytics & FinTech
+Thursday,s1,lh_28,Web Engineering,BSSE_1C,Dummy Faculty SE-1,Department of Software Engineering
+Thursday,s1,lh_52,Introduction to Psychology,BSPSY_7C,Dummy Faculty PSY-1,Department of Psychology
+Thursday,s2,lab_3,Operating Systems Lab,BSCS_2A,Dummy Faculty CS-2,Department of Computer Science
+Thursday,s2,lh_23,Media Studies,BSMC_7A,Dummy Faculty MCS-3,Department of Media & Communication Studies
+Thursday,s2,lh_24,Computer Networks,BSCS_5C,Dummy Faculty CS-4,Department of Computer Science
+Thursday,s2,lh_25,Linguistics,BSENG_1C,Dummy Faculty ENG-2,Department of English
+Thursday,s2,lh_26,Engineering Drawing,BET_7C,Dummy Faculty ET-1,Department of Engineering Technology
+Thursday,s2,lh_27,Corporate Finance,BAF_1C,Dummy Faculty AF-3,Department of Accounting & Finance
+Thursday,s2,lh_28,Taxation,BAF_6A,Dummy Faculty AF-4,Department of Accounting & Finance
+Thursday,s2,lh_42,Animation Basics,BSCA_5C,Dummy Faculty CA-4,Department of Computer Arts
+Thursday,s2,lh_43,Software Project Management,BSSE_2B,Dummy Faculty SE-3,Department of Software Engineering
+Thursday,s2,lh_52,Creative Writing,BSENG_3A,Dummy Faculty ENG-1,Department of English
+Thursday,s3,lab_1,Computer Architecture Lab,BSCE_7B,Dummy Faculty CPE-4,Department of Computer Engineering
+Thursday,s3,lab_2,Embedded Systems Lab,BSCE_2B,Dummy Faculty CPE-2,Department of Computer Engineering
+Thursday,s3,lab_3,Signals and Systems Lab,BEE_3C,Dummy Faculty EE-3,Department of Electrical Engineering
+Thursday,s3,lh_23,Cost Accounting,BAF_3C,Dummy Faculty AF-3,Department of Accounting & Finance
+Thursday,s3,lh_24,Animation Basics,BSCA_4C,Dummy Faculty CA-3,Department of Computer Arts
+Thursday,s3,lh_25,FinTech Fundamentals,BBAF_3B,Dummy Faculty BAF-2,Department of Business Analytics & FinTech
+Thursday,s3,lh_26,Embedded Systems,BSCE_6C,Dummy Faculty CPE-3,Department of Computer Engineering
+Thursday,s3,lh_42,Marketing Management,BBA_3A,Dummy Faculty MS-2,Department of Management Sciences
+Thursday,s3,lh_43,3D Modeling,BSCA_1A,Dummy Faculty CA-4,Department of Computer Arts
+Thursday,s3,lh_44,Microprocessors,BSCE_7A,Dummy Faculty CPE-1,Department of Computer Engineering
+Thursday,s3,lh_52,Operating Systems,BSCS_3C,Dummy Faculty CS-2,Department of Computer Science
+Thursday,s4,lab_3,Operating Systems Lab,BSCS_3B,Dummy Faculty CS-4,Department of Computer Science
+Thursday,s4,lh_23,Software Project Management,BSSE_6C,Dummy Faculty SE-1,Department of Software Engineering
+Thursday,s4,lh_24,Public Relations,BSMC_1A,Dummy Faculty MCS-1,Department of Media & Communication Studies
+Thursday,s4,lh_25,Cost Accounting,BAF_7C,Dummy Faculty AF-4,Department of Accounting & Finance
+Thursday,s4,lh_26,FinTech Fundamentals,BBAF_7C,Dummy Faculty BAF-4,Department of Business Analytics & FinTech
+Thursday,s4,lh_27,Journalism,BSMC_6A,Dummy Faculty MCS-3,Department of Media & Communication Studies
+Thursday,s4,lh_42,Power Systems,BEE_4C,Dummy Faculty EE-4,Department of Electrical Engineering
+Thursday,s4,lh_43,Circuit Analysis,BEE_3B,Dummy Faculty EE-1,Department of Electrical Engineering
+Thursday,s4,lh_52,Embedded Systems,BSCE_6B,Dummy Faculty CPE-4,Department of Computer Engineering
+Thursday,s5,lab_1,Software Testing Lab,BSSE_7C,Dummy Faculty SE-2,Department of Software Engineering
+Thursday,s5,lab_2,Workshop Practice Lab,BET_6A,Dummy Faculty ET-3,Department of Engineering Technology
+Thursday,s5,lh_23,Statistics for Business,BBAF_1C,Dummy Faculty BAF-1,Department of Business Analytics & FinTech
+Thursday,s5,lh_27,Digital Logic Design,BSCE_7C,Dummy Faculty CPE-3,Department of Computer Engineering
+Thursday,s5,lh_28,Signals and Systems,BEE_2C,Dummy Faculty EE-4,Department of Electrical Engineering
+Thursday,s5,lh_43,Signals and Systems,BEE_5C,Dummy Faculty EE-3,Department of Electrical Engineering
+Thursday,s5,lh_44,FinTech Fundamentals,BBAF_6B,Dummy Faculty BAF-3,Department of Business Analytics & FinTech
+Thursday,s5,lh_52,Web Engineering,BSSE_3B,Dummy Faculty SE-3,Department of Software Engineering
+Friday,s1,lab_1,Database Systems Lab,BSCS_3B,Dummy Faculty CS-4,Department of Computer Science
+Friday,s1,lab_2,Digital Logic Design Lab,BSCE_4A,Dummy Faculty CPE-3,Department of Computer Engineering
+Friday,s1,lab_3,Artificial Intelligence Lab,BSCS_7C,Dummy Faculty CS-1,Department of Computer Science
+Friday,s1,lh_24,Business Analytics,BBAF_2B,Dummy Faculty BAF-2,Department of Business Analytics & FinTech
+Friday,s1,lh_26,Academic Writing,BSENG_1A,Dummy Faculty ENG-2,Department of English
+Friday,s1,lh_28,Operating Systems,BSCS_4A,Dummy Faculty CS-2,Department of Computer Science
+Friday,s1,lh_44,Financial Accounting,BAF_2C,Dummy Faculty AF-3,Department of Accounting & Finance
+Friday,s2,lab_1,Web Technologies Lab,BSCS_7A,Dummy Faculty CS-4,Department of Computer Science
+Friday,s2,lab_3,Animation Basics Lab,BSCA_4B,Dummy Faculty CA-4,Department of Computer Arts
+Friday,s2,lh_23,Corporate Finance,BAF_7C,Dummy Faculty AF-3,Department of Accounting & Finance
+Friday,s2,lh_25,Engineering Materials,BET_7A,Dummy Faculty ET-4,Department of Engineering Technology
+Friday,s2,lh_26,Organizational Behavior,BBA_5C,Dummy Faculty MS-4,Department of Management Sciences
+Friday,s2,lh_27,Marketing Management,BBA_7B,Dummy Faculty MS-1,Department of Management Sciences
+Friday,s2,lh_28,Statistics for Business,BBAF_4C,Dummy Faculty BAF-2,Department of Business Analytics & FinTech
+Friday,s2,lh_42,Database Systems,BSCS_5C,Dummy Faculty CS-3,Department of Computer Science
+Friday,s2,lh_43,3D Modeling,BSCA_4A,Dummy Faculty CA-2,Department of Computer Arts
+Friday,s3,lab_2,Engineering Materials Lab,BET_1C,Dummy Faculty ET-2,Department of Engineering Technology
+Friday,s3,lab_3,3D Modeling Lab,BSCA_1B,Dummy Faculty CA-3,Department of Computer Arts
+Friday,s3,lh_24,Business Communication,BBA_7C,Dummy Faculty MS-1,Department of Management Sciences
+Friday,s3,lh_26,Research Methods,BSPSY_2C,Dummy Faculty PSY-1,Department of Psychology
+Friday,s3,lh_27,Software Requirements,BSSE_4A,Dummy Faculty SE-3,Department of Software Engineering
+Friday,s3,lh_42,Computer Networks,BSCS_3B,Dummy Faculty CS-4,Department of Computer Science
+Friday,s3,lh_43,Academic Writing,BSENG_6A,Dummy Faculty ENG-3,Department of English
+Friday,s3,lh_52,Graphic Design,BSCA_5C,Dummy Faculty CA-2,Department of Computer Arts
+Friday,s4,lab_1,Operating Systems Lab,BSCS_7B,Dummy Faculty CS-2,Department of Computer Science
+Friday,s4,lab_2,Workshop Practice Lab,BET_2B,Dummy Faculty ET-3,Department of Engineering Technology
+Friday,s4,lab_3,Digital Illustration Lab,BSCA_7B,Dummy Faculty CA-3,Department of Computer Arts
+Friday,s4,lh_24,Workshop Practice,BET_4B,Dummy Faculty ET-1,Department of Engineering Technology
+Friday,s4,lh_25,Public Relations,BSMC_5B,Dummy Faculty MCS-3,Department of Media & Communication Studies
+Friday,s4,lh_26,Social Psychology,BSPSY_3A,Dummy Faculty PSY-1,Department of Psychology
+Friday,s4,lh_44,FinTech Fundamentals,BBAF_5B,Dummy Faculty BAF-4,Department of Business Analytics & FinTech
+Friday,s5,lab_2,Electronics Lab,BEE_6A,Dummy Faculty EE-3,Department of Electrical Engineering
+Friday,s5,lh_27,Business Analytics,BBAF_5B,Dummy Faculty BAF-2,Department of Business Analytics & FinTech
+Friday,s5,lh_28,Thermodynamics,BET_6B,Dummy Faculty ET-2,Department of Engineering Technology
+Friday,s5,lh_42,Animation Basics,BSCA_5C,Dummy Faculty CA-3,Department of Computer Arts
