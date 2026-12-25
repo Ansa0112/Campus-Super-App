@@ -44,6 +44,11 @@ public class AdminProfileActivity extends AppCompatActivity {
         }
 
         // 1. Initialize UI Elements from XML layout
+        View btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
+
         tvProfileName = findViewById(R.id.tvProfileName);
         tvProfileEmailHeader = findViewById(R.id.tvProfileEmailHeader);
         tvAdminId = findViewById(R.id.tvAdminId);

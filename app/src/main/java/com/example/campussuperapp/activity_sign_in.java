@@ -100,19 +100,41 @@ public class activity_sign_in extends AppCompatActivity {
 
         mAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
-                    btnSignIn.setEnabled(true); // Re-enable button response
-
                     if (task.isSuccessful()) {
                         FirebaseUser user = mAuth.getCurrentUser();
                         if (user != null) {
-                            Toast.makeText(activity_sign_in.this, "Sign In Successful!", Toast.LENGTH_SHORT).show();
+                            // Password is correct. Now ask the campus server if this account may log in.
+                            CampusSocket.startSession("Student", email, reply -> {
+                                btnSignIn.setEnabled(true);
 
-                            // Navigate smoothly to Home Screen Activity
-                            Intent intent = new Intent(activity_sign_in.this, HomeActivity.class);
-                            startActivity(intent);
-                            finish(); // Finish current activity so user can't click back into login
+                                if (reply != null && reply.startsWith("ERROR")) {
+                                    // e.g. already logged in on another device
+                                    mAuth.signOut();
+                                    String[] parts = reply.split("\\|", 2);
+                                    Toast.makeText(activity_sign_in.this,
+                                            parts.length > 1 ? parts[1] : reply,
+                                            Toast.LENGTH_LONG).show();
+                                    return;
+                                }
+                                // reply == null means the server is offline: sign in as before
+                                if (reply == null) {
+                                    Toast.makeText(activity_sign_in.this,
+                                            "Campus server not reachable - session check skipped",
+                                            Toast.LENGTH_SHORT).show();
+                                }
+
+                                Toast.makeText(activity_sign_in.this, "Sign In Successful!", Toast.LENGTH_SHORT).show();
+
+                                // Navigate smoothly to Home Screen Activity
+                                Intent intent = new Intent(activity_sign_in.this, HomeActivity.class);
+                                startActivity(intent);
+                                finish(); // Finish current activity so user can't click back into login
+                            });
+                        } else {
+                            btnSignIn.setEnabled(true);
                         }
                     } else {
+                        btnSignIn.setEnabled(true);
                         // Safe error capture to display precise reason on screen
                         String error = task.getException() != null ? task.getException().getMessage() : "Authentication failed";
                         Toast.makeText(activity_sign_in.this, "Sign In Failed: " + error, Toast.LENGTH_LONG).show();

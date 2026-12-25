@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- REQUIRED FOR FIREBASE AUTHENTICATION -->
@@ -17,14 +18,25 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Campussuperapp">
-        <activity android:name=".announcements.AnnouncementsActivity" android:exported="false" />
-        <activity android:name=".announcements.AnnouncementDetailActivity" android:exported="false" />
-        <activity android:name=".announcements.CreateAnnouncementActivity" android:exported="false"
+        <activity
+            android:name=".announcements.AnnouncementsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".announcements.AnnouncementDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".announcements.CreateAnnouncementActivity"
+            android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
-        <activity android:name=".events.EventsActivity" android:exported="false" />
-        <activity android:name=".events.EventDetailActivity" android:exported="false" />
-        <activity android:name=".events.CreateEventActivity" android:exported="false"
+        <activity
+            android:name=".events.EventsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".events.EventDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".events.CreateEventActivity"
+            android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <!-- Launcher Activity (Starts App) -->
         <activity
@@ -43,28 +55,27 @@
             android:name=".HomeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-        <!--Admin Home Activity-->
+        <!-- Admin Home Activity -->
         <activity
             android:name=".AdminHomeActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Complaints Activity -->
         <activity
             android:name=".ComplaintsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".MyComplaintsActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize" />
 
-        <!--Admin Complaints Activity-->
+        <!-- Admin Complaints Activity -->
         <activity
             android:name=".AdminComplaintsActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Profile Activities -->
         <activity
@@ -121,6 +132,7 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
+
 
     </application>
 

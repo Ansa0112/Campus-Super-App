@@ -29,6 +29,11 @@ public class StudentProfileActivity extends AppCompatActivity {
         setContentView(R.layout.activity_student_profile);
 
         // 1. Initialize UI Elements from XML layout
+        View btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
+
         tvProfileName = findViewById(R.id.tvProfileName);
         tvProfileEmailHeader = findViewById(R.id.tvProfileEmailHeader);
         tvRollNo = findViewById(R.id.tvRollNo);

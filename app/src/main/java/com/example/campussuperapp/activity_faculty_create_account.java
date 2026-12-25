@@ -178,6 +178,36 @@ public class activity_faculty_create_account extends AppCompatActivity {
 
         btnCreateFacultyAccount.setEnabled(false);
 
+        // Ask the campus server to validate the details before creating the account
+        String request = "REGISTER|Faculty|" + CampusSocket.clean(fullName) + "|" + email
+                + "|" + CampusSocket.clean(employeeId) + "|" + CampusSocket.clean(department);
+        CampusSocket.request(request, reply -> {
+            if (reply != null && reply.startsWith("ERROR")) {
+                btnCreateFacultyAccount.setEnabled(true);
+                String[] e = reply.split("\\|", 3);
+                String msg = e.length > 2 ? e[2] : reply;
+                EditText target = (e.length > 2 && e[1].equals("email")) ? etEmail
+                        : (e.length > 2 && e[1].equals("id")) ? etEmployeeId
+                          : (e.length > 2 && e[1].equals("name")) ? etFullName : null;
+                if (target != null) {
+                    target.setError(msg);
+                    target.requestFocus();
+                } else {
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
+            // reply == null means the server is offline: continue with the checks above
+            if (reply == null) {
+                Toast.makeText(this, "Campus server NOT reachable: " + CampusSocket.HOST,
+                        Toast.LENGTH_LONG).show();
+            }
+            createFacultyAccount(fullName, employeeId, department, email, password);
+        });
+    }
+
+    private void createFacultyAccount(String fullName, String employeeId, String department,
+                                      String email, String password) {
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {

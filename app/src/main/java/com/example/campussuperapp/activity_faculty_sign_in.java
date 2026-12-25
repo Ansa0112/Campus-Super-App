@@ -133,23 +133,45 @@ public class activity_faculty_sign_in extends AppCompatActivity {
                             // Query Firestore to verify role
                             db.collection("Users").document(userId).get()
                                     .addOnSuccessListener(documentSnapshot -> {
-                                        btnSignInFaculty.setEnabled(true);
                                         if (documentSnapshot.exists()) {
                                             String role = documentSnapshot.getString("role");
 
                                             if ("Faculty".equalsIgnoreCase(role)) {
-                                                Toast.makeText(this, "Sign In Successful!", Toast.LENGTH_SHORT).show();
+                                                // Role is correct. Now ask the campus server if this account may log in.
+                                                CampusSocket.startSession("Faculty", email, reply -> {
+                                                    btnSignInFaculty.setEnabled(true);
 
-                                                // Navigate smoothly to HomeActivity and clear stack so user can't click back into login
-                                                Intent intent = new Intent(activity_faculty_sign_in.this, HomeActivity.class);
-                                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                                startActivity(intent);
-                                                finish();
+                                                    if (reply != null && reply.startsWith("ERROR")) {
+                                                        // e.g. already logged in on another device
+                                                        mAuth.signOut();
+                                                        String[] parts = reply.split("\\|", 2);
+                                                        Toast.makeText(this,
+                                                                parts.length > 1 ? parts[1] : reply,
+                                                                Toast.LENGTH_LONG).show();
+                                                        return;
+                                                    }
+                                                    // reply == null means the server is offline: sign in as before
+                                                    if (reply == null) {
+                                                        Toast.makeText(this,
+                                                                "Campus server not reachable - session check skipped",
+                                                                Toast.LENGTH_SHORT).show();
+                                                    }
+
+                                                    Toast.makeText(this, "Sign In Successful!", Toast.LENGTH_SHORT).show();
+
+                                                    // Navigate smoothly and clear stack
+                                                    Intent intent = new Intent(activity_faculty_sign_in.this, HomeActivity.class);
+                                                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                                    startActivity(intent);
+                                                    finish();
+                                                });
                                             } else {
+                                                btnSignInFaculty.setEnabled(true);
                                                 mAuth.signOut();
                                                 Toast.makeText(this, "Access Denied: This account is not registered as Faculty.", Toast.LENGTH_LONG).show();
                                             }
                                         } else {
+                                            btnSignInFaculty.setEnabled(true);
                                             mAuth.signOut();
                                             Toast.makeText(this, "User record not found in database.", Toast.LENGTH_LONG).show();
                                         }
@@ -158,6 +180,8 @@ public class activity_faculty_sign_in extends AppCompatActivity {
                                         btnSignInFaculty.setEnabled(true);
                                         Toast.makeText(this, "Firestore Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
                                     });
+                        } else {
+                            btnSignInFaculty.setEnabled(true);
                         }
                     } else {
                         btnSignInFaculty.setEnabled(true);

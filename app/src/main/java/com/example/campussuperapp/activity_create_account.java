@@ -191,6 +191,32 @@ public class activity_create_account extends AppCompatActivity {
 
         btnCreateAccount.setEnabled(false);
 
+        // Ask the campus server to validate the details before creating the account
+        String request = "REGISTER|Student|" + CampusSocket.clean(fullName) + "|" + email
+                + "|" + CampusSocket.clean(rollNo) + "|";
+        CampusSocket.request(request, reply -> {
+            if (reply != null && reply.startsWith("ERROR")) {
+                btnCreateAccount.setEnabled(true);
+                String[] e = reply.split("\\|", 3);
+                String msg = e.length > 2 ? e[2] : reply;
+                EditText target = (e.length > 2 && e[1].equals("email")) ? etEmail
+                        : (e.length > 2 && e[1].equals("id")) ? etRollNoSuffix
+                          : (e.length > 2 && e[1].equals("name")) ? etFullName : null;
+                if (target != null) {
+                    target.setError(msg);
+                    target.requestFocus();
+                } else {
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
+            // reply == null means the server is offline: continue with the checks above
+            createStudentAccount(fullName, rollNo, selectedProgram, email, password);
+        });
+    }
+
+    private void createStudentAccount(String fullName, String rollNo, String selectedProgram,
+                                      String email, String password) {
         // Create user with Firebase Auth
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
