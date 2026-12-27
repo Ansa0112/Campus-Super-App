@@ -139,49 +139,84 @@ public class activity_create_account extends AppCompatActivity {
         String fullName = etFullName.getText().toString().trim();
         String selectedProgram = spinnerProgram.getSelectedItem() != null ? spinnerProgram.getSelectedItem().toString() : "";
         String rollSuffix = etRollNoSuffix.getText().toString().trim();
-        String rollNo = selectedProgram + "-" + rollSuffix; // e.g., BCS-119
+      //test
+        String rollNo = AuthValidation.createRollNumber(
+                selectedProgram, rollSuffix); // e.g., BCS-119
         String email = etEmail.getText().toString().trim().toLowerCase();
         String password = etPassword.getText().toString().trim();
         String confirmPassword = etConfirmPassword.getText().toString().trim();
 
-        // Validations
-        if (TextUtils.isEmpty(fullName)) {
+
+        // Validations using the tested AuthValidation class
+
+        if (!AuthValidation.isNotBlank(fullName)) {
             etFullName.setError("Full name is required");
             etFullName.requestFocus();
             return;
         }
 
-        if (TextUtils.isEmpty(rollSuffix)) {
+        if (!AuthValidation.isNotBlank(rollSuffix)) {
             etRollNoSuffix.setError("Roll number suffix is required");
             etRollNoSuffix.requestFocus();
             return;
         }
 
-        if (TextUtils.isEmpty(email) || !email.endsWith("@students.fui.edu.pk")) {
-            etEmail.setError("Valid email ending in @students.fui.edu.pk is required");
+        if (!AuthValidation.isValidStudentRegistrationEmail(email)) {
+            etEmail.setError(
+                    "Valid email ending in @students.fui.edu.pk is required");
             etEmail.requestFocus();
             return;
         }
 
-        if (TextUtils.isEmpty(password) || password.length() < 6) {
+        if (!AuthValidation.isValidPassword(password)) {
             etPassword.setError("Password must be at least 6 characters");
             etPassword.requestFocus();
             return;
         }
 
-        if (!password.equals(confirmPassword)) {
+        if (!AuthValidation.passwordsMatch(password, confirmPassword)) {
             etConfirmPassword.setError("Passwords do not match");
             etConfirmPassword.requestFocus();
             return;
         }
 
         if (cbTerms != null && !cbTerms.isChecked()) {
-            Toast.makeText(this, "Please agree to the Terms of Use and Privacy Policy", Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    this,
+                    "Please agree to the Terms of Use and Privacy Policy",
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
         btnCreateAccount.setEnabled(false);
 
+        // Ask the campus server to validate the details before creating the account
+        String request = "REGISTER|Student|" + CampusSocket.clean(fullName) + "|" + email
+                + "|" + CampusSocket.clean(rollNo) + "|";
+        CampusSocket.request(request, reply -> {
+            if (reply != null && reply.startsWith("ERROR")) {
+                btnCreateAccount.setEnabled(true);
+                String[] e = reply.split("\\|", 3);
+                String msg = e.length > 2 ? e[2] : reply;
+                EditText target = (e.length > 2 && e[1].equals("email")) ? etEmail
+                        : (e.length > 2 && e[1].equals("id")) ? etRollNoSuffix
+                          : (e.length > 2 && e[1].equals("name")) ? etFullName : null;
+                if (target != null) {
+                    target.setError(msg);
+                    target.requestFocus();
+                } else {
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
+            // reply == null means the server is offline: continue with the checks above
+            createStudentAccount(fullName, rollNo, selectedProgram, email, password);
+        });
+    }
+
+    private void createStudentAccount(String fullName, String rollNo, String selectedProgram,
+                                      String email, String password) {
         // Create user with Firebase Auth
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {

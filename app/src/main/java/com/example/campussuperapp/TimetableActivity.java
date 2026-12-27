@@ -29,24 +29,26 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.SetOptions;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class TimetableActivity extends AppCompatActivity {
-
+//xml layouts
     private LinearLayout containerTimetables;
     private LinearLayout containerDayChips;
     private TextView tvEmptyTimetable;
     private Button btnUploadTimetable;
     private Spinner spFilterDepartment;
-
+//grid and list views
     private TextView btnModeGrid, btnModeList;
     private HorizontalScrollView scrollGridHorizontal;
     private ScrollView scrollListContainer;
     private TableLayout tableGridMatrix;
-    private TextView tvActiveDayBanner;
+    private TextView tvActiveDayBanner;//currently selected day
+
 
     private FirebaseFirestore db;
     private FirebaseAuth auth;
@@ -110,6 +112,7 @@ public class TimetableActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_timetable);
 
+        //connecting the back button
         ImageView ivBack = findViewById(R.id.ivBack);
         if (ivBack != null) {
             ivBack.setOnClickListener(v -> finish());
@@ -131,16 +134,21 @@ public class TimetableActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
 
-        setupModeSwitching();
-        setupDayCalendarBar();
+        setupModeSwitching();//set up grid / list buttons
+        setupDayCalendarBar();//Creates day-selection chips.
         setupFilterSpinner();
         checkAdminRoleAndLoadStats();
 
+
+        //This connects the upload button to the upload dialog.
+        //
+        //The four null values mean that no room, time slot, day, or department has been preselected. The administrator will choose them in the dialog.
         if (btnUploadTimetable != null) {
             btnUploadTimetable.setOnClickListener(v -> showUploadDialog(null, null, null, null));
         }
     }
 
+    //switching bw grid and list
     private void setupModeSwitching() {
         if (btnModeGrid != null && btnModeList != null) {
             btnModeGrid.setOnClickListener(v -> {
@@ -221,6 +229,8 @@ public class TimetableActivity extends AppCompatActivity {
         }
     }
 
+    //An ArrayAdapter connects the department array to the Spinner.
+
     private void setupFilterSpinner() {
         if (spFilterDepartment == null) return;
 
@@ -238,6 +248,8 @@ public class TimetableActivity extends AppCompatActivity {
                 selectedDepartmentFilter = departments[position];
                 listenToTimetables();
             }
+
+            //does nothing because the code does not need to react when no item is selected
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
@@ -300,7 +312,9 @@ public class TimetableActivity extends AppCompatActivity {
                         return;
                     }
 
+                    //Holds bookings for the list/card display.
                     Map<String, DocumentSnapshot> bookedCardSlots = new LinkedHashMap<>();
+                   //Holds bookings indexed by venue and time slot for the grid.
                     Map<String, DocumentSnapshot> gridDocMap = new HashMap<>();
 
                     if (querySnapshot != null && !querySnapshot.isEmpty()) {
@@ -477,7 +491,19 @@ public class TimetableActivity extends AppCompatActivity {
 
                     cellLayout.setClickable(true);
                     cellLayout.setFocusable(true);
-                    cellLayout.setOnClickListener(v -> showSlotOptionsDialog(docId, subject, dept, venue, slot, instructor));
+                    if (isAdmin) {
+                        cellLayout.setOnClickListener(v -> showUploadDialog(
+                                docId,
+                                subject,
+                                venue,
+                                slot,
+                                selectedDayFilter,
+                                dept,
+                                instructor
+                        ));
+                    } else {
+                        cellLayout.setOnClickListener(v -> showSlotOptionsDialog(docId, subject, dept, venue, slot, instructor));
+                    }
                 } else {
                     // Empty Cell
                     cellLayout.setBackgroundColor(Color.WHITE);
@@ -622,8 +648,20 @@ public class TimetableActivity extends AppCompatActivity {
         addInfoRow(card, "Room / Venue:", room, "#D97706");
         addInfoRow(card, "Instructor:", instructor, "#0F172A");
 
-        // Admin: Delete Button
+        // Admin: Edit or Delete
         if (isAdmin) {
+            card.setClickable(true);
+            card.setFocusable(true);
+            card.setOnClickListener(v -> showUploadDialog(
+                    docId,
+                    subject,
+                    room,
+                    timeSlot,
+                    day,
+                    dept,
+                    instructor
+            ));
+
             View divider = new View(this);
             LinearLayout.LayoutParams divParams = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
@@ -764,8 +802,21 @@ public class TimetableActivity extends AppCompatActivity {
     }
 
     private void showUploadDialog(String prefilledRoom, String prefilledTimeSlot, String prefilledDay, String prefilledDept) {
+        showUploadDialog(null, null, prefilledRoom, prefilledTimeSlot, prefilledDay, prefilledDept, null);
+    }
+
+    private void showUploadDialog(
+            String docId,
+            String prefilledSubject,
+            String prefilledRoom,
+            String prefilledTimeSlot,
+            String prefilledDay,
+            String prefilledDept,
+            String prefilledInstructor
+    ) {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_upload_timetable, null);
 
+        TextView tvTitle = dialogView.findViewById(R.id.tvTtDialogTitle);
         EditText etSubject = dialogView.findViewById(R.id.etTtSubject);
         Spinner spDept = dialogView.findViewById(R.id.spTtDepartment);
         Spinner spDay = dialogView.findViewById(R.id.spTtDay);
@@ -773,6 +824,24 @@ public class TimetableActivity extends AppCompatActivity {
         Spinner spRoom = dialogView.findViewById(R.id.spTtRoom);
         EditText etInstructor = dialogView.findViewById(R.id.etTtInstructor);
         Button btnSave = dialogView.findViewById(R.id.btnSaveTtEntry);
+        Button btnDelete = dialogView.findViewById(R.id.btnDeleteTtEntry);
+
+        boolean isEditing = (docId != null && !docId.isEmpty());
+
+        if (tvTitle != null) {
+            tvTitle.setText(isEditing ? "Edit Timetable Slot" : "Add Timetable Slot");
+        }
+        if (btnSave != null) {
+            btnSave.setText(isEditing ? "Update Timetable Slot" : "Upload Timetable Slot");
+        }
+
+        if (isEditing && prefilledSubject != null) {
+            etSubject.setText(prefilledSubject);
+        }
+
+        if (isEditing && prefilledInstructor != null && !"N/A".equalsIgnoreCase(prefilledInstructor)) {
+            etInstructor.setText(prefilledInstructor);
+        }
 
         // Populate Spinners
         ArrayAdapter<String> deptAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, uploadDepartments);
@@ -831,11 +900,28 @@ public class TimetableActivity extends AppCompatActivity {
                 .setView(dialogView)
                 .create();
 
+        if (isEditing && btnDelete != null) {
+            btnDelete.setVisibility(View.VISIBLE);
+            btnDelete.setOnClickListener(v -> new AlertDialog.Builder(this)
+                    .setTitle("Delete Timetable Slot")
+                    .setMessage("Are you sure you want to remove this timetable entry?")
+                    .setPositiveButton("Delete", (d, which) -> {
+                        dialog.dismiss();
+                        if (auth.getCurrentUser() == null) {
+                            auth.signInAnonymously().addOnCompleteListener(task -> deleteTimetableSlot(docId));
+                        } else {
+                            deleteTimetableSlot(docId);
+                        }
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show());
+        }
+
         btnSave.setOnClickListener(v -> {
             String subject = etSubject.getText().toString().trim();
             String instructor = etInstructor.getText().toString().trim();
 
-            if (subject.isEmpty()) {
+            if (!TimeTableValidation.isValidSubject(subject)) {
                 etSubject.setError("Enter subject name");
                 etSubject.requestFocus();
                 return;
@@ -850,10 +936,10 @@ public class TimetableActivity extends AppCompatActivity {
 
             if (auth.getCurrentUser() == null) {
                 auth.signInAnonymously().addOnCompleteListener(task -> {
-                    saveTimetableEntry(subject, dept, day, timeSlot, room, instructor, dialog, btnSave);
+                    saveTimetableEntry(docId, subject, dept, day, timeSlot, room, instructor, dialog, btnSave);
                 });
             } else {
-                saveTimetableEntry(subject, dept, day, timeSlot, room, instructor, dialog, btnSave);
+                saveTimetableEntry(docId, subject, dept, day, timeSlot, room, instructor, dialog, btnSave);
             }
         });
 
@@ -861,6 +947,7 @@ public class TimetableActivity extends AppCompatActivity {
     }
 
     private void saveTimetableEntry(
+            String docId,
             String subject,
             String dept,
             String day,
@@ -881,24 +968,44 @@ public class TimetableActivity extends AppCompatActivity {
         entry.put("day", day);
         entry.put("timeSlot", timeSlot);
         entry.put("room", room);
-        entry.put("instructor", instructor.isEmpty() ? "N/A" : instructor);
+        entry.put(
+                "instructor",
+                TimeTableValidation.getInstructorOrDefault(instructor)
+        );
         entry.put("uploadedByRole", "Admin");
         entry.put("createdAt", FieldValue.serverTimestamp());
 
-        db.collection("timetables")
-                .add(entry)
-                .addOnSuccessListener(documentReference -> {
-                    Toast.makeText(TimetableActivity.this, "Timetable slot uploaded!", Toast.LENGTH_SHORT).show();
-                    selectedDayFilter = day;
-                    setupDayCalendarBar();
-                    if (dialog != null && dialog.isShowing()) {
-                        dialog.dismiss();
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    btnSave.setEnabled(true);
-                    Toast.makeText(TimetableActivity.this, "Upload error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                });
+        if (docId != null && !docId.isEmpty()) {
+            db.collection("timetables").document(docId)
+                    .set(entry, SetOptions.merge())
+                    .addOnSuccessListener(aVoid -> {
+                        Toast.makeText(TimetableActivity.this, "Slot updated successfully!", Toast.LENGTH_SHORT).show();
+                        selectedDayFilter = day;
+                        setupDayCalendarBar();
+                        if (dialog != null && dialog.isShowing()) {
+                            dialog.dismiss();
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        btnSave.setEnabled(true);
+                        Toast.makeText(TimetableActivity.this, "Update error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    });
+        } else {
+            db.collection("timetables")
+                    .add(entry)
+                    .addOnSuccessListener(documentReference -> {
+                        Toast.makeText(TimetableActivity.this, "Timetable slot uploaded!", Toast.LENGTH_SHORT).show();
+                        selectedDayFilter = day;
+                        setupDayCalendarBar();
+                        if (dialog != null && dialog.isShowing()) {
+                            dialog.dismiss();
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        btnSave.setEnabled(true);
+                        Toast.makeText(TimetableActivity.this, "Upload error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    });
+        }
     }
 
     private String getValue(DocumentSnapshot doc, String field, String defaultValue) {

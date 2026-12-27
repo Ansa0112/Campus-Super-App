@@ -12,7 +12,7 @@
         android:title="Events" />
 
     <item
-        android:id="@+id/nav_map"
+        android:id="@+id/nav_timetable"
         android:icon="@drawable/ic_nav_timetable"
         android:title="Timetable" />
 

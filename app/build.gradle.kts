@@ -55,6 +55,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-maps:19.2.0")
 
     // Testing
+    testImplementation("junit:junit:4.13.2")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

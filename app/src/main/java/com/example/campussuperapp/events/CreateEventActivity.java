@@ -166,27 +166,20 @@ public class CreateEventActivity extends AppCompatActivity {
         tilDate.setError(null);
         tilTime.setError(null);
 
-        if (title.length() < 5) { tilTitle.setError("Title must be at least 5 characters"); return; }
-        if (desc.length() < 10) { tilDescription.setError("Please write at least 10 characters"); return; }
-        if (venue.isEmpty()) { tilVenue.setError("Where is it happening?"); return; }
+        if (!EventValidation.isValidTitle(title)) { tilTitle.setError("Title must be at least 5 characters"); return; }
+        if (!EventValidation.isValidDescription(desc)) { tilDescription.setError("Please write at least 10 characters"); return; }
+        if (!EventValidation.isValidVenue(venue)) { tilVenue.setError("Where is it happening?"); return; }
         if (!dateSet) { tilDate.setError("Choose a date"); return; }
         if (!timeSet) { tilTime.setError("Choose a start time"); return; }
-        if (editId == null && when.getTimeInMillis() < System.currentTimeMillis()) {
+        if (editId == null && !EventValidation.isNotInPast(when.getTimeInMillis(), System.currentTimeMillis())) {
             tilTime.setError("Pick a time in the future");
             return;
         }
 
-        long capacity = 0;
-        if (!capText.isEmpty()) {
-            try {
-                capacity = Long.parseLong(capText);
-            } catch (NumberFormatException ex) {
-                capacity = -1;
-            }
-            if (capacity < 0 || capacity > 100000) {
-                UiUtils.toast(this, "Seats must be a positive number (leave empty for unlimited)");
-                return;
-            }
+        long capacity = EventValidation.parseCapacity(capText);
+        if (capacity == EventValidation.INVALID_CAPACITY) {
+            UiUtils.toast(this, "Seats must be a positive number (leave empty for unlimited)");
+            return;
         }
 
         Event e = new Event();

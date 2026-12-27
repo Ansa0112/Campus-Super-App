@@ -101,20 +101,29 @@ public class ComplaintsActivity extends AppCompatActivity {
         String affectedText = etAffectedUsers.getText().toString().trim();
         String description = etDescription.getText().toString().trim();
 
-        if (title.isEmpty()) {
+        if (!ComplaintValidation.isNotBlank(title)) {
             etTitle.setError("Please enter a complaint title");
             etTitle.requestFocus();
             return;
         }
 
-        if (spCategory.getSelectedItemPosition() == 0) {
+        if (!ComplaintValidation.isValidSpinnerSelection(
+                spCategory.getSelectedItemPosition())) {
             Toast.makeText(this, "Please select a category",
                     Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (spSeverity.getSelectedItemPosition() == 0) {
+        if (!ComplaintValidation.isValidSpinnerSelection(
+                spSeverity.getSelectedItemPosition())) {
             Toast.makeText(this, "Please select severity",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!ComplaintValidation.isValidSpinnerSelection(
+                spLocation.getSelectedItemPosition())) {
+            Toast.makeText(this, "Please select a location",
                     Toast.LENGTH_SHORT).show();
             return;
         }
@@ -125,34 +134,33 @@ public class ComplaintsActivity extends AppCompatActivity {
             return;
         }
 
-        int affectedUsers;
-
-        try {
-            affectedUsers = Integer.parseInt(affectedText);
-        } catch (NumberFormatException e) {
-            etAffectedUsers.setError("Enter a valid whole number");
+        if (!ComplaintValidation.isNotBlank(affectedText)) {
+            etAffectedUsers.setError("Enter affected users");
             etAffectedUsers.requestFocus();
             return;
         }
 
-        if (affectedUsers < 1) {
-            etAffectedUsers.setError("At least 1 user is required");
+        if (!ComplaintValidation.isValidAffectedUsers(affectedText)) {
+            etAffectedUsers.setError(
+                    "Enter a valid whole number of at least 1");
             etAffectedUsers.requestFocus();
             return;
         }
 
-        if (spLocation.getSelectedItemPosition() == 0) {
+        int affectedUsers = Integer.parseInt(affectedText.trim());
+
+        if (!ComplaintValidation.isValidSpinnerSelection(
+                spLocation.getSelectedItemPosition())) {
             Toast.makeText(this, "Please select a location",
                     Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (description.isEmpty()) {
+        if (!ComplaintValidation.isNotBlank(description)) {
             etDescription.setError("Please describe the complaint");
             etDescription.requestFocus();
             return;
         }
-
         // Step 3: Calculate priority
         String severity = spSeverity.getSelectedItem().toString();
         String location = spLocation.getSelectedItem().toString();
