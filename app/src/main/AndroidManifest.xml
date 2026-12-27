@@ -38,6 +38,10 @@
             android:name=".events.CreateEventActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".notifications.NotificationsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <!-- Launcher Activity (Starts App) -->
         <activity
             android:name=".activity_create_account"

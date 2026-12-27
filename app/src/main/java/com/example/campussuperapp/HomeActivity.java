@@ -13,6 +13,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.example.campussuperapp.announcements.AnnouncementsActivity;
 import com.example.campussuperapp.events.EventsActivity;
+import com.example.campussuperapp.notifications.NotificationsActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -69,6 +70,11 @@ public class HomeActivity extends AppCompatActivity {
         View btnReport = findViewById(R.id.btnReport);
         if (btnReport != null) {
             btnReport.setOnClickListener(v -> startActivity(new Intent(HomeActivity.this, ComplaintsActivity.class)));
+        }
+
+        View btnNotification = findViewById(R.id.btnNotification);
+        if (btnNotification != null) {
+            btnNotification.setOnClickListener(v -> startActivity(new Intent(HomeActivity.this, NotificationsActivity.class)));
         }
 
         // 2. Find Bottom Navigation View safely

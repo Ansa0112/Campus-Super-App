@@ -10,6 +10,7 @@ import com.example.campussuperapp.announcements.AnnouncementsActivity;
 import com.example.campussuperapp.announcements.CreateAnnouncementActivity;
 import com.example.campussuperapp.events.CreateEventActivity;
 import com.example.campussuperapp.events.EventsActivity;
+import com.example.campussuperapp.notifications.NotificationsActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -52,6 +53,8 @@ public class AdminHomeActivity extends AppCompatActivity {
                 startActivity(new Intent(this, AnnouncementsActivity.class)));
         findViewById(R.id.tvSeeAllEvents).setOnClickListener(v ->
                 startActivity(new Intent(this, EventsActivity.class)));
+        findViewById(R.id.btnAdminNotifications).setOnClickListener(v ->
+                startActivity(new Intent(this, NotificationsActivity.class)));
 
         setupBottomNavigation();
 
