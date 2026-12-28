@@ -6,11 +6,9 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -32,41 +30,44 @@ import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.SetOptions;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class TimetableActivity extends AppCompatActivity {
-//xml layouts
-    private LinearLayout containerTimetables;
-    private LinearLayout containerDayChips;
-    private TextView tvEmptyTimetable;
-    private Button btnUploadTimetable;
-    private Spinner spFilterDepartment;
-//grid and list views
-    private TextView btnModeGrid, btnModeList;
-    private HorizontalScrollView scrollGridHorizontal;
-    private ScrollView scrollListContainer;
-    private TableLayout tableGridMatrix;
-    private TextView tvActiveDayBanner;//currently selected day
 
+    private LinearLayout containerDayChips;
+    private Button btnUploadTimetable;
+    private TextView tvHeaderSubtitle;
+    private Button btnChangeDepartment;
+
+    private ScrollView layoutDepartmentSelector;
+    private LinearLayout layoutTimetableContent;
+    private TableLayout tableGridMatrix;
+    private TextView tvActiveDayBanner;
+
+    private View cardDeptEng, cardDeptArts, cardDeptPsych, cardDeptAvn, cardDeptBiz, cardDeptEngl;
 
     private FirebaseFirestore db;
     private FirebaseAuth auth;
     private ListenerRegistration timetableListener;
 
     private boolean isAdmin = false;
-    private boolean isGridViewMode = true;
-    private String selectedDepartmentFilter = "All Departments";
+    private String selectedDepartmentFilter = ""; // Starts empty to prompt department selection
     private String selectedDayFilter = "All Days";
 
     private final String[] departments = new String[]{
-            "All Departments", "BSSE", "BSCS", "BBAH", "BCA",
-            "BCSE", "BSAF", "BSEE", "BSCE", "BSCP", "BSEN"
+            "Engineering & IT",
+            "Arts and Media",
+            "Psychology",
+            "Aviation",
+            "Business & Management",
+            "English"
     };
 
-    private final String[] uploadDepartments = new String[]{
-            "BSSE", "BSCS", "BBAH", "BCA", "BCSE",
-            "BSAF", "BSEE", "BSCE", "BSCP", "BSEN"
+    private final String[] uploadDepartments = departments;
+
+    private final String[] semesters = new String[]{
+            "Semester 1", "Semester 2", "Semester 3", "Semester 4",
+            "Semester 5", "Semester 6", "Semester 7", "Semester 8"
     };
 
     private final String[] filterDays = new String[]{
@@ -79,15 +80,6 @@ public class TimetableActivity extends AppCompatActivity {
 
     private final String[] daysOfWeek = new String[]{
             "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
-    };
-
-    private final String[] standardTimeSlots = new String[]{
-            "08:30 AM - 10:00 AM",
-            "10:00 AM - 11:30 AM",
-            "11:30 AM - 01:00 PM",
-            "01:30 PM - 03:00 PM",
-            "03:00 PM - 04:30 PM",
-            "04:30 PM - 06:00 PM"
     };
 
     private final String[] gridTimeSlots = new String[]{
@@ -112,72 +104,95 @@ public class TimetableActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_timetable);
 
-        //connecting the back button
         ImageView ivBack = findViewById(R.id.ivBack);
         if (ivBack != null) {
-            ivBack.setOnClickListener(v -> finish());
+            ivBack.setOnClickListener(v -> {
+                if (layoutTimetableContent != null && layoutTimetableContent.getVisibility() == View.VISIBLE) {
+                    showDepartmentSelectionView();
+                } else {
+                    finish();
+                }
+            });
         }
 
-        btnModeGrid = findViewById(R.id.btnModeGrid);
-        btnModeList = findViewById(R.id.btnModeList);
-        scrollGridHorizontal = findViewById(R.id.scrollGridHorizontal);
-        scrollListContainer = findViewById(R.id.scrollListContainer);
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (layoutTimetableContent != null && layoutTimetableContent.getVisibility() == View.VISIBLE) {
+                    showDepartmentSelectionView();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
+
+        layoutDepartmentSelector = findViewById(R.id.layoutDepartmentSelector);
+        layoutTimetableContent = findViewById(R.id.layoutTimetableContent);
         tableGridMatrix = findViewById(R.id.tableGridMatrix);
         tvActiveDayBanner = findViewById(R.id.tvActiveDayBanner);
 
-        containerTimetables = findViewById(R.id.containerTimetables);
         containerDayChips = findViewById(R.id.containerDayChips);
-        tvEmptyTimetable = findViewById(R.id.tvEmptyTimetable);
         btnUploadTimetable = findViewById(R.id.btnUploadTimetable);
-        spFilterDepartment = findViewById(R.id.spFilterDepartment);
+        tvHeaderSubtitle = findViewById(R.id.tvHeaderSubtitle);
+        btnChangeDepartment = findViewById(R.id.btnChangeDepartment);
+
+        cardDeptEng = findViewById(R.id.cardDeptEng);
+        cardDeptArts = findViewById(R.id.cardDeptArts);
+        cardDeptPsych = findViewById(R.id.cardDeptPsych);
+        cardDeptAvn = findViewById(R.id.cardDeptAvn);
+        cardDeptBiz = findViewById(R.id.cardDeptBiz);
+        cardDeptEngl = findViewById(R.id.cardDeptEngl);
 
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
 
-        setupModeSwitching();//set up grid / list buttons
-        setupDayCalendarBar();//Creates day-selection chips.
-        setupFilterSpinner();
+        setupDepartmentCardClicks();
+        setupDayCalendarBar();
         checkAdminRoleAndLoadStats();
 
-
-        //This connects the upload button to the upload dialog.
-        //
-        //The four null values mean that no room, time slot, day, or department has been preselected. The administrator will choose them in the dialog.
         if (btnUploadTimetable != null) {
-            btnUploadTimetable.setOnClickListener(v -> showUploadDialog(null, null, null, null));
+            btnUploadTimetable.setOnClickListener(v -> showUploadDialog(null, null, null, selectedDepartmentFilter));
         }
+
+        if (btnChangeDepartment != null) {
+            btnChangeDepartment.setOnClickListener(v -> showDepartmentSelectionView());
+        }
+
+        showDepartmentSelectionView();
     }
 
-    //switching bw grid and list
-    private void setupModeSwitching() {
-        if (btnModeGrid != null && btnModeList != null) {
-            btnModeGrid.setOnClickListener(v -> {
-                isGridViewMode = true;
-                scrollGridHorizontal.setVisibility(View.VISIBLE);
-                scrollListContainer.setVisibility(View.GONE);
+    private void setupDepartmentCardClicks() {
+        if (cardDeptEng != null) cardDeptEng.setOnClickListener(v -> selectDepartment("Engineering & IT"));
+        if (cardDeptArts != null) cardDeptArts.setOnClickListener(v -> selectDepartment("Arts and Media"));
+        if (cardDeptPsych != null) cardDeptPsych.setOnClickListener(v -> selectDepartment("Psychology"));
+        if (cardDeptAvn != null) cardDeptAvn.setOnClickListener(v -> selectDepartment("Aviation"));
+        if (cardDeptBiz != null) cardDeptBiz.setOnClickListener(v -> selectDepartment("Business & Management"));
+        if (cardDeptEngl != null) cardDeptEngl.setOnClickListener(v -> selectDepartment("English"));
+    }
 
-                btnModeGrid.setBackgroundResource(R.drawable.bg_role_selected);
-                btnModeGrid.setTextColor(Color.WHITE);
-                btnModeGrid.setTypeface(null, Typeface.BOLD);
+    private void selectDepartment(String department) {
+        selectedDepartmentFilter = department;
+        if (layoutDepartmentSelector != null) layoutDepartmentSelector.setVisibility(View.GONE);
+        if (layoutTimetableContent != null) layoutTimetableContent.setVisibility(View.VISIBLE);
+        if (btnChangeDepartment != null) btnChangeDepartment.setVisibility(View.VISIBLE);
+        if (tvHeaderSubtitle != null) {
+            tvHeaderSubtitle.setText("Department: " + selectedDepartmentFilter);
+        }
+        listenToTimetables();
+    }
 
-                btnModeList.setBackgroundColor(Color.TRANSPARENT);
-                btnModeList.setTextColor(Color.parseColor("#475569"));
-                btnModeList.setTypeface(null, Typeface.NORMAL);
-            });
-
-            btnModeList.setOnClickListener(v -> {
-                isGridViewMode = false;
-                scrollGridHorizontal.setVisibility(View.GONE);
-                scrollListContainer.setVisibility(View.VISIBLE);
-
-                btnModeList.setBackgroundResource(R.drawable.bg_role_selected);
-                btnModeList.setTextColor(Color.WHITE);
-                btnModeList.setTypeface(null, Typeface.BOLD);
-
-                btnModeGrid.setBackgroundColor(Color.TRANSPARENT);
-                btnModeGrid.setTextColor(Color.parseColor("#475569"));
-                btnModeGrid.setTypeface(null, Typeface.NORMAL);
-            });
+    private void showDepartmentSelectionView() {
+        selectedDepartmentFilter = "";
+        if (layoutDepartmentSelector != null) layoutDepartmentSelector.setVisibility(View.VISIBLE);
+        if (layoutTimetableContent != null) layoutTimetableContent.setVisibility(View.GONE);
+        if (btnChangeDepartment != null) btnChangeDepartment.setVisibility(View.GONE);
+        if (tvHeaderSubtitle != null) {
+            tvHeaderSubtitle.setText("Select your department to view schedule matrix");
+        }
+        if (timetableListener != null) {
+            timetableListener.remove();
+            timetableListener = null;
         }
     }
 
@@ -185,9 +200,9 @@ public class TimetableActivity extends AppCompatActivity {
         if (containerDayChips == null) return;
         containerDayChips.removeAllViews();
 
-        for (int i = 0; i < filterDays.length; i++) {
-            final String fullDay = filterDays[i];
-            final String shortDay = dayShortNames[i];
+        for (int idx = 0; idx < filterDays.length; idx++) {
+            final String fullDay = filterDays[idx];
+            final String shortDay = dayShortNames[idx];
 
             TextView chip = new TextView(this);
             chip.setText(shortDay);
@@ -229,33 +244,6 @@ public class TimetableActivity extends AppCompatActivity {
         }
     }
 
-    //An ArrayAdapter connects the department array to the Spinner.
-
-    private void setupFilterSpinner() {
-        if (spFilterDepartment == null) return;
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                R.layout.spinner_item,
-                departments
-        );
-        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
-        spFilterDepartment.setAdapter(adapter);
-
-        spFilterDepartment.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                selectedDepartmentFilter = departments[position];
-                listenToTimetables();
-            }
-
-            //does nothing because the code does not need to react when no item is selected
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
-        });
-    }
-
     private void checkAdminRoleAndLoadStats() {
         FirebaseUser currentUser = auth.getCurrentUser();
         if (currentUser != null) {
@@ -283,11 +271,8 @@ public class TimetableActivity extends AppCompatActivity {
                                 }
                             }
                         }
-                        listenToTimetables();
                     })
-                    .addOnFailureListener(e -> listenToTimetables());
-        } else {
-            listenToTimetables();
+                    .addOnFailureListener(e -> {});
         }
     }
 
@@ -297,24 +282,19 @@ public class TimetableActivity extends AppCompatActivity {
         }
 
         if (tvActiveDayBanner != null) {
-            tvActiveDayBanner.setText(selectedDayFilter + " - Weekly Class & Lab Schedule");
+            tvActiveDayBanner.setText(selectedDayFilter + " - " + (selectedDepartmentFilter.isEmpty() ? "All Departments" : selectedDepartmentFilter) + " Schedule");
         }
+
+        if (selectedDepartmentFilter.isEmpty()) return;
 
         timetableListener = db.collection("timetables")
                 .addSnapshotListener((querySnapshot, error) -> {
-                    if (containerTimetables == null) return;
-                    containerTimetables.removeAllViews();
-
                     if (error != null) {
                         Toast.makeText(TimetableActivity.this, "Notice: " + error.getMessage(), Toast.LENGTH_SHORT).show();
                         renderGridMatrix(new HashMap<>());
-                        if (tvEmptyTimetable != null) tvEmptyTimetable.setVisibility(View.VISIBLE);
                         return;
                     }
 
-                    //Holds bookings for the list/card display.
-                    Map<String, DocumentSnapshot> bookedCardSlots = new LinkedHashMap<>();
-                   //Holds bookings indexed by venue and time slot for the grid.
                     Map<String, DocumentSnapshot> gridDocMap = new HashMap<>();
 
                     if (querySnapshot != null && !querySnapshot.isEmpty()) {
@@ -324,9 +304,8 @@ public class TimetableActivity extends AppCompatActivity {
                             String room = doc.getString("room");
                             String timeSlot = doc.getString("timeSlot");
 
-                            // Filter by Department
-                            if (!"All Departments".equalsIgnoreCase(selectedDepartmentFilter)
-                                    && dept != null && !dept.equalsIgnoreCase(selectedDepartmentFilter)) {
+                            // Filter strictly by Selected Department
+                            if (dept != null && !dept.equalsIgnoreCase(selectedDepartmentFilter)) {
                                 continue;
                             }
 
@@ -336,10 +315,6 @@ public class TimetableActivity extends AppCompatActivity {
                                 continue;
                             }
 
-                            if (timeSlot != null) {
-                                bookedCardSlots.put(normalizeSlot(timeSlot), doc);
-                            }
-
                             if (room != null && timeSlot != null) {
                                 String key = matchGridKey(room, timeSlot);
                                 gridDocMap.put(key, doc);
@@ -347,44 +322,7 @@ public class TimetableActivity extends AppCompatActivity {
                         }
                     }
 
-                    // Render 2D Grid Table Matrix View
                     renderGridMatrix(gridDocMap);
-
-                    // Render Cards List View
-                    for (String slot : standardTimeSlots) {
-                        String normSlot = normalizeSlot(slot);
-                        if (bookedCardSlots.containsKey(normSlot)) {
-                            DocumentSnapshot doc = bookedCardSlots.remove(normSlot);
-                            String docId = doc.getId();
-                            String subject = getValue(doc, "subject", "Untitled Course");
-                            String dept = getValue(doc, "department", "General");
-                            String day = getValue(doc, "day", "Day N/A");
-                            String timeSlot = getValue(doc, "timeSlot", slot);
-                            String room = getValue(doc, "room", "Room N/A");
-                            String instructor = getValue(doc, "instructor", "Instructor N/A");
-
-                            addReservedSlotCard(docId, subject, dept, day, timeSlot, room, instructor);
-                        } else {
-                            addEmptySlotCard(slot);
-                        }
-                    }
-
-                    for (Map.Entry<String, DocumentSnapshot> entry : bookedCardSlots.entrySet()) {
-                        DocumentSnapshot doc = entry.getValue();
-                        String docId = doc.getId();
-                        String subject = getValue(doc, "subject", "Untitled Course");
-                        String dept = getValue(doc, "department", "General");
-                        String day = getValue(doc, "day", "Day N/A");
-                        String timeSlot = getValue(doc, "timeSlot", "Custom Slot");
-                        String room = getValue(doc, "room", "Room N/A");
-                        String instructor = getValue(doc, "instructor", "Instructor N/A");
-
-                        addReservedSlotCard(docId, subject, dept, day, timeSlot, room, instructor);
-                    }
-
-                    if (tvEmptyTimetable != null) {
-                        tvEmptyTimetable.setVisibility(View.GONE);
-                    }
                 });
     }
 
@@ -404,7 +342,7 @@ public class TimetableActivity extends AppCompatActivity {
         String matchedSlot = normSlot;
         for (String s : gridTimeSlots) {
             String normS = normalizeSlot(s);
-            if (normS.equals(normSlot) || normSlot.contains(normS) || normS.contains(normSlot)) {
+            if (normS.equals(normSlot) || normSlot.contains(normS)) {
                 matchedSlot = normS;
                 break;
             }
@@ -417,7 +355,6 @@ public class TimetableActivity extends AppCompatActivity {
         if (tableGridMatrix == null) return;
         tableGridMatrix.removeAllViews();
 
-        // 1. Table Header Row (Venue | Slot 1 | Slot 2 | Slot 3 | Slot 4 | Slot 5)
         TableRow headerRow = new TableRow(this);
         headerRow.setBackgroundColor(Color.parseColor("#1E295B"));
 
@@ -431,16 +368,13 @@ public class TimetableActivity extends AppCompatActivity {
 
         tableGridMatrix.addView(headerRow);
 
-        // 2. Table Data Rows (Venues x Time Slots)
         for (String venue : gridVenues) {
             TableRow row = new TableRow(this);
             row.setBackgroundColor(Color.parseColor("#CBD5E1"));
 
-            // Venue Cell
             TextView tvVenue = createGridCell(venue, dp(100), dp(72), Color.parseColor("#F8FAFC"), Color.parseColor("#1E295B"), true, 12);
             row.addView(tvVenue);
 
-            // Time Slot Cells
             for (String slot : gridTimeSlots) {
                 String key = normalizeSlot(venue) + "_" + normalizeSlot(slot);
                 DocumentSnapshot doc = gridDocMap.get(key);
@@ -455,11 +389,12 @@ public class TimetableActivity extends AppCompatActivity {
                 cellLayout.setLayoutParams(cellParams);
 
                 if (doc != null) {
-                    // Booked Slot Cell
-                    cellLayout.setBackgroundColor(Color.parseColor("#FFFBEB")); // Cream/gold tint
+                    cellLayout.setBackgroundColor(Color.parseColor("#FFFBEB"));
 
                     String subject = getValue(doc, "subject", "Subject");
                     String dept = getValue(doc, "department", "Dept");
+                    String semester = getValue(doc, "semester", "");
+                    String section = getValue(doc, "section", "");
                     String instructor = getValue(doc, "instructor", "Faculty");
                     String docId = doc.getId();
 
@@ -471,12 +406,14 @@ public class TimetableActivity extends AppCompatActivity {
                     tvSubject.setGravity(Gravity.CENTER);
                     tvSubject.setSingleLine(true);
 
-                    TextView tvDept = new TextView(this);
-                    tvDept.setText(dept);
-                    tvDept.setTextSize(12);
-                    tvDept.setTextColor(Color.parseColor("#1E295B"));
-                    tvDept.setTypeface(null, Typeface.BOLD);
-                    tvDept.setGravity(Gravity.CENTER);
+                    String sectionDisplay = (!section.isEmpty() ? section : dept) + (!semester.isEmpty() ? " (" + semester + ")" : "");
+                    TextView tvSection = new TextView(this);
+                    tvSection.setText(sectionDisplay);
+                    tvSection.setTextSize(11);
+                    tvSection.setTextColor(Color.parseColor("#1D4ED8"));
+                    tvSection.setTypeface(null, Typeface.BOLD);
+                    tvSection.setGravity(Gravity.CENTER);
+                    tvSection.setSingleLine(true);
 
                     TextView tvInstructor = new TextView(this);
                     tvInstructor.setText(instructor);
@@ -486,7 +423,7 @@ public class TimetableActivity extends AppCompatActivity {
                     tvInstructor.setSingleLine(true);
 
                     cellLayout.addView(tvSubject);
-                    cellLayout.addView(tvDept);
+                    cellLayout.addView(tvSection);
                     cellLayout.addView(tvInstructor);
 
                     cellLayout.setClickable(true);
@@ -499,13 +436,14 @@ public class TimetableActivity extends AppCompatActivity {
                                 slot,
                                 selectedDayFilter,
                                 dept,
+                                semester,
+                                section,
                                 instructor
                         ));
                     } else {
-                        cellLayout.setOnClickListener(v -> showSlotOptionsDialog(docId, subject, dept, venue, slot, instructor));
+                        cellLayout.setOnClickListener(v -> showSlotOptionsDialog(docId, subject, dept, semester, section, venue, slot, instructor));
                     }
                 } else {
-                    // Empty Cell
                     cellLayout.setBackgroundColor(Color.WHITE);
 
                     if (isAdmin) {
@@ -552,10 +490,10 @@ public class TimetableActivity extends AppCompatActivity {
         return tv;
     }
 
-    private void showSlotOptionsDialog(String docId, String subject, String dept, String venue, String timeSlot, String instructor) {
+    private void showSlotOptionsDialog(String docId, String subject, String dept, String semester, String section, String venue, String timeSlot, String instructor) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                .setTitle(subject + " (" + dept + ")")
-                .setMessage("Venue: " + venue + "\nTime: " + timeSlot + "\nInstructor: " + instructor)
+                .setTitle(subject + " (" + (!section.isEmpty() ? section : dept) + ")")
+                .setMessage("Semester: " + (semester.isEmpty() ? "N/A" : semester) + "\nVenue: " + venue + "\nTime: " + timeSlot + "\nInstructor: " + instructor)
                 .setPositiveButton("Close", null);
 
         if (isAdmin) {
@@ -582,227 +520,8 @@ public class TimetableActivity extends AppCompatActivity {
         return slot.replaceAll("[^a-zA-Z0-9]", "").toLowerCase();
     }
 
-    private void addReservedSlotCard(
-            String docId,
-            String subject,
-            String dept,
-            String day,
-            String timeSlot,
-            String room,
-            String instructor
-    ) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16), dp(16), dp(16), dp(16));
-
-        GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(Color.WHITE);
-        cardBg.setCornerRadius(dp(16));
-        cardBg.setStroke(dp(1), Color.parseColor("#E2E8F0"));
-        card.setBackground(cardBg);
-
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        cardParams.bottomMargin = dp(14);
-        card.setLayoutParams(cardParams);
-
-        // Header Row: Subject Name + RESERVED Badge
-        LinearLayout headerRow = new LinearLayout(this);
-        headerRow.setOrientation(LinearLayout.HORIZONTAL);
-        headerRow.setGravity(Gravity.CENTER_VERTICAL);
-        headerRow.setPadding(0, 0, 0, dp(8));
-
-        TextView tvSubject = new TextView(this);
-        tvSubject.setText(subject);
-        tvSubject.setTextSize(17);
-        tvSubject.setTextColor(Color.parseColor("#1E295B"));
-        tvSubject.setTypeface(null, Typeface.BOLD);
-        LinearLayout.LayoutParams subParams = new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        subParams.rightMargin = dp(8);
-        tvSubject.setLayoutParams(subParams);
-
-        TextView tvBadge = new TextView(this);
-        tvBadge.setText("RESERVED");
-        tvBadge.setTextSize(11);
-        tvBadge.setTypeface(null, Typeface.BOLD);
-        tvBadge.setTextColor(Color.parseColor("#1D4ED8"));
-        tvBadge.setPadding(dp(10), dp(4), dp(10), dp(4));
-
-        GradientDrawable badgeBg = new GradientDrawable();
-        badgeBg.setColor(Color.parseColor("#DBEAFE"));
-        badgeBg.setCornerRadius(dp(8));
-        tvBadge.setBackground(badgeBg);
-
-        headerRow.addView(tvSubject);
-        headerRow.addView(tvBadge);
-        card.addView(headerRow);
-
-        // Details Section
-        if (dept != null && !dept.isEmpty()) {
-            addInfoRow(card, "Department:", dept, "#2563EB");
-        }
-        addInfoRow(card, "Time Slot:", day + "  •  " + timeSlot, "#1E295B");
-        addInfoRow(card, "Room / Venue:", room, "#D97706");
-        addInfoRow(card, "Instructor:", instructor, "#0F172A");
-
-        // Admin: Edit or Delete
-        if (isAdmin) {
-            card.setClickable(true);
-            card.setFocusable(true);
-            card.setOnClickListener(v -> showUploadDialog(
-                    docId,
-                    subject,
-                    room,
-                    timeSlot,
-                    day,
-                    dept,
-                    instructor
-            ));
-
-            View divider = new View(this);
-            LinearLayout.LayoutParams divParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
-            divParams.setMargins(0, dp(10), 0, dp(8));
-            divider.setLayoutParams(divParams);
-            divider.setBackgroundColor(Color.parseColor("#F1F5F9"));
-            card.addView(divider);
-
-            TextView btnDelete = new TextView(this);
-            btnDelete.setText("Delete Slot");
-            btnDelete.setTextColor(Color.parseColor("#DC2626"));
-            btnDelete.setTextSize(13);
-            btnDelete.setTypeface(null, Typeface.BOLD);
-            btnDelete.setGravity(Gravity.END);
-            btnDelete.setPadding(0, dp(4), 0, dp(4));
-            btnDelete.setClickable(true);
-            btnDelete.setFocusable(true);
-
-            btnDelete.setOnClickListener(v -> new AlertDialog.Builder(this)
-                    .setTitle("Delete Timetable Slot")
-                    .setMessage("Are you sure you want to remove this timetable entry?")
-                    .setPositiveButton("Delete", (dialog, which) -> {
-                        if (auth.getCurrentUser() == null) {
-                            auth.signInAnonymously().addOnCompleteListener(task -> deleteTimetableSlot(docId));
-                        } else {
-                            deleteTimetableSlot(docId);
-                        }
-                    })
-                    .setNegativeButton("Cancel", null)
-                    .show());
-
-            card.addView(btnDelete);
-        }
-
-        containerTimetables.addView(card);
-    }
-
-    private void addEmptySlotCard(String timeSlot) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16), dp(14), dp(16), dp(14));
-
-        GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(Color.parseColor("#F8FAFC"));
-        cardBg.setCornerRadius(dp(16));
-        cardBg.setStroke(dp(1), Color.parseColor("#E2E8F0"));
-        card.setBackground(cardBg);
-
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        cardParams.bottomMargin = dp(12);
-        card.setLayoutParams(cardParams);
-
-        // Header Row: Time Slot + AVAILABLE Badge
-        LinearLayout headerRow = new LinearLayout(this);
-        headerRow.setOrientation(LinearLayout.HORIZONTAL);
-        headerRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView tvTime = new TextView(this);
-        tvTime.setText(timeSlot);
-        tvTime.setTextSize(15);
-        tvTime.setTextColor(Color.parseColor("#334155"));
-        tvTime.setTypeface(null, Typeface.BOLD);
-        LinearLayout.LayoutParams timeParams = new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        tvTime.setLayoutParams(timeParams);
-
-        TextView tvBadge = new TextView(this);
-        tvBadge.setText("AVAILABLE");
-        tvBadge.setTextSize(11);
-        tvBadge.setTypeface(null, Typeface.BOLD);
-        tvBadge.setTextColor(Color.parseColor("#15803D"));
-        tvBadge.setPadding(dp(10), dp(4), dp(10), dp(4));
-
-        GradientDrawable badgeBg = new GradientDrawable();
-        badgeBg.setColor(Color.parseColor("#DCFCE7"));
-        badgeBg.setCornerRadius(dp(8));
-        tvBadge.setBackground(badgeBg);
-
-        headerRow.addView(tvTime);
-        headerRow.addView(tvBadge);
-        card.addView(headerRow);
-
-        TextView tvSubtitle = new TextView(this);
-        tvSubtitle.setText("No class scheduled for this time slot");
-        tvSubtitle.setTextSize(12);
-        tvSubtitle.setTextColor(Color.parseColor("#94A3B8"));
-        tvSubtitle.setPadding(0, dp(4), 0, 0);
-        card.addView(tvSubtitle);
-
-        if (isAdmin) {
-            TextView btnReserve = new TextView(this);
-            btnReserve.setText("+ Reserve This Slot");
-            btnReserve.setTextColor(Color.parseColor("#2563EB"));
-            btnReserve.setTextSize(13);
-            btnReserve.setTypeface(null, Typeface.BOLD);
-            btnReserve.setPadding(0, dp(8), 0, 0);
-            btnReserve.setClickable(true);
-            btnReserve.setFocusable(true);
-
-            btnReserve.setOnClickListener(v -> showUploadDialog(
-                    null,
-                    timeSlot,
-                    selectedDayFilter,
-                    selectedDepartmentFilter
-            ));
-
-            card.addView(btnReserve);
-        }
-
-        containerTimetables.addView(card);
-    }
-
-    private void addInfoRow(LinearLayout parent, String label, String value, String valueColor) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, dp(3), 0, dp(3));
-
-        TextView tvLabel = new TextView(this);
-        tvLabel.setText(label);
-        tvLabel.setTextSize(13);
-        tvLabel.setTextColor(Color.parseColor("#64748B"));
-        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
-                dp(100), LinearLayout.LayoutParams.WRAP_CONTENT);
-        tvLabel.setLayoutParams(labelParams);
-
-        TextView tvVal = new TextView(this);
-        tvVal.setText(value);
-        tvVal.setTextSize(13);
-        tvVal.setTextColor(Color.parseColor(valueColor));
-        tvVal.setTypeface(null, Typeface.BOLD);
-
-        row.addView(tvLabel);
-        row.addView(tvVal);
-        parent.addView(row);
-    }
-
     private void showUploadDialog(String prefilledRoom, String prefilledTimeSlot, String prefilledDay, String prefilledDept) {
-        showUploadDialog(null, null, prefilledRoom, prefilledTimeSlot, prefilledDay, prefilledDept, null);
+        showUploadDialog(null, null, prefilledRoom, prefilledTimeSlot, prefilledDay, prefilledDept, null, null, null);
     }
 
     private void showUploadDialog(
@@ -812,6 +531,8 @@ public class TimetableActivity extends AppCompatActivity {
             String prefilledTimeSlot,
             String prefilledDay,
             String prefilledDept,
+            String prefilledSemester,
+            String prefilledSection,
             String prefilledInstructor
     ) {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_upload_timetable, null);
@@ -819,6 +540,8 @@ public class TimetableActivity extends AppCompatActivity {
         TextView tvTitle = dialogView.findViewById(R.id.tvTtDialogTitle);
         EditText etSubject = dialogView.findViewById(R.id.etTtSubject);
         Spinner spDept = dialogView.findViewById(R.id.spTtDepartment);
+        Spinner spSemester = dialogView.findViewById(R.id.spTtSemester);
+        EditText etSection = dialogView.findViewById(R.id.etTtSection);
         Spinner spDay = dialogView.findViewById(R.id.spTtDay);
         Spinner spTimeSlot = dialogView.findViewById(R.id.spTtTimeSlot);
         Spinner spRoom = dialogView.findViewById(R.id.spTtRoom);
@@ -839,6 +562,10 @@ public class TimetableActivity extends AppCompatActivity {
             etSubject.setText(prefilledSubject);
         }
 
+        if (isEditing && prefilledSection != null) {
+            etSection.setText(prefilledSection);
+        }
+
         if (isEditing && prefilledInstructor != null && !"N/A".equalsIgnoreCase(prefilledInstructor)) {
             etInstructor.setText(prefilledInstructor);
         }
@@ -848,10 +575,30 @@ public class TimetableActivity extends AppCompatActivity {
         deptAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         spDept.setAdapter(deptAdapter);
 
-        if (prefilledDept != null && !"All Departments".equalsIgnoreCase(prefilledDept)) {
+        if (prefilledDept != null && !prefilledDept.isEmpty()) {
             for (int i = 0; i < uploadDepartments.length; i++) {
                 if (uploadDepartments[i].equalsIgnoreCase(prefilledDept)) {
                     spDept.setSelection(i);
+                    break;
+                }
+            }
+        } else if (!selectedDepartmentFilter.isEmpty()) {
+            for (int i = 0; i < uploadDepartments.length; i++) {
+                if (uploadDepartments[i].equalsIgnoreCase(selectedDepartmentFilter)) {
+                    spDept.setSelection(i);
+                    break;
+                }
+            }
+        }
+
+        ArrayAdapter<String> semAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, semesters);
+        semAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
+        spSemester.setAdapter(semAdapter);
+
+        if (prefilledSemester != null && !prefilledSemester.isEmpty()) {
+            for (int i = 0; i < semesters.length; i++) {
+                if (semesters[i].equalsIgnoreCase(prefilledSemester)) {
+                    spSemester.setSelection(i);
                     break;
                 }
             }
@@ -919,6 +666,7 @@ public class TimetableActivity extends AppCompatActivity {
 
         btnSave.setOnClickListener(v -> {
             String subject = etSubject.getText().toString().trim();
+            String section = etSection.getText().toString().trim();
             String instructor = etInstructor.getText().toString().trim();
 
             if (!TimeTableValidation.isValidSubject(subject)) {
@@ -927,19 +675,26 @@ public class TimetableActivity extends AppCompatActivity {
                 return;
             }
 
+            if (section.isEmpty()) {
+                etSection.setError("Enter section / code (e.g. SE-5C)");
+                etSection.requestFocus();
+                return;
+            }
+
             String room = gridVenues[spRoom.getSelectedItemPosition()];
             String timeSlot = gridTimeSlots[spTimeSlot.getSelectedItemPosition()];
             String dept = uploadDepartments[spDept.getSelectedItemPosition()];
+            String semester = semesters[spSemester.getSelectedItemPosition()];
             String day = daysOfWeek[spDay.getSelectedItemPosition()];
 
             btnSave.setEnabled(false);
 
             if (auth.getCurrentUser() == null) {
                 auth.signInAnonymously().addOnCompleteListener(task -> {
-                    saveTimetableEntry(docId, subject, dept, day, timeSlot, room, instructor, dialog, btnSave);
+                    saveTimetableEntry(docId, subject, dept, semester, section, day, timeSlot, room, instructor, dialog, btnSave);
                 });
             } else {
-                saveTimetableEntry(docId, subject, dept, day, timeSlot, room, instructor, dialog, btnSave);
+                saveTimetableEntry(docId, subject, dept, semester, section, day, timeSlot, room, instructor, dialog, btnSave);
             }
         });
 
@@ -950,6 +705,8 @@ public class TimetableActivity extends AppCompatActivity {
             String docId,
             String subject,
             String dept,
+            String semester,
+            String section,
             String day,
             String timeSlot,
             String room,
@@ -965,6 +722,8 @@ public class TimetableActivity extends AppCompatActivity {
         entry.put("createdBy", uid);
         entry.put("subject", subject);
         entry.put("department", dept);
+        entry.put("semester", semester);
+        entry.put("section", section);
         entry.put("day", day);
         entry.put("timeSlot", timeSlot);
         entry.put("room", room);

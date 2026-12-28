@@ -7,7 +7,7 @@
     <!-- REQUIRED FOR FIREBASE AUTHENTICATION -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -36,6 +36,10 @@
             android:exported="false" />
         <activity
             android:name=".events.CreateEventActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".notifications.NotificationsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <!-- Launcher Activity (Starts App) -->
@@ -133,6 +137,10 @@
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
 
+        <activity
+            android:name=".FaqActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
