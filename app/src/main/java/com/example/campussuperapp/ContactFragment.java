@@ -243,7 +243,7 @@ public class ContactFragment extends Fragment {
         socketExecutor.execute(() -> {
             String reply = null;
             try (Socket socket = new Socket()) {
-                Log.d("SOCKET", "connect ho raha hai: " + SERVER_HOST + ":" + SERVER_PORT);
+                Log.d("SOCKET", "connecting : " + SERVER_HOST + ":" + SERVER_PORT);
                 socket.connect(new InetSocketAddress(SERVER_HOST, SERVER_PORT), 5000);
                 socket.setSoTimeout(5000);
 
@@ -252,7 +252,7 @@ public class ContactFragment extends Fragment {
 
                 out.println(name + ": " + message);
                 reply = in.readLine();
-                Log.d("SOCKET", "jawab mila: " + reply);
+                Log.d("SOCKET", "reply: " + reply);
             } catch (IOException e) {
                 Log.e("SOCKET", "error: " + e);
             }
@@ -264,7 +264,7 @@ public class ContactFragment extends Fragment {
                 if (serverReply != null) {
                     Toast.makeText(requireContext(), serverReply, Toast.LENGTH_LONG).show();
                 } else {
-                    Toast.makeText(requireContext(), "Server se jawab nahi aaya", Toast.LENGTH_LONG).show();
+                    Toast.makeText(requireContext(), "no  reply from server", Toast.LENGTH_LONG).show();
                 }
                 resetButton();
             });

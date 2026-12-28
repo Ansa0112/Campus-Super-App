@@ -3,6 +3,7 @@ package com.example.campussuperapp;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -12,11 +13,14 @@ import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -29,7 +33,7 @@ import java.util.Locale;
 
 public class CampusMapFragment extends Fragment {
 
-    // campus_map.jpg ka size (pixels). Image badlein to ye dono bhi badlein.
+    // campus_map image size (pixels)
     private static final float IMG_W = 688f;
     private static final float IMG_H = 1110f;
 
@@ -37,10 +41,8 @@ public class CampusMapFragment extends Fragment {
         return new CampusMapView.Spot(name, x / IMG_W, y / IMG_H);
     }
 
-    // Har jagah ki position image ke pixels mein (x, y). Image par jahan label chahiye wahan ki
-    // x,y yahan likh dein. Naya naam jorna ho to ek line aur add kar dein.
     private static final List<CampusMapView.Spot> SPOTS = Arrays.asList(
-            spot("IT & SE ", 407, 598),
+            spot("IT & SE", 407, 598),
             spot("Parking", 394, 268),
             spot("Media Common Room", 204, 381),
             spot("Masjid", 480, 428),
@@ -76,10 +78,13 @@ public class CampusMapFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Header status bar ke neeche na chhupe
-        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+        // Header color goes behind the status bar
+        View header = view.findViewById(R.id.header);
+        int topPadding = header.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(header, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.statusBars());
-            v.setPadding(0, bars.top, 0, 0);
+            v.setPadding(v.getPaddingLeft(), topPadding + bars.top,
+                    v.getPaddingRight(), v.getPaddingBottom());
             return insets;
         });
 
@@ -95,13 +100,13 @@ public class CampusMapFragment extends Fragment {
         mapView.setMapBitmap(bmp);
         mapView.setSpots(SPOTS);
 
-        // Map par label dabane par search box mein uska naam aa jaye
-        mapView.setOnSpotClickListener(s -> showName(s.name));
+        mapView.setOnSpotClickListener(s -> {
+            showName(s.name);
+            showRooms(s.name);
+        });
 
         setupSearch(view);
     }
-
-    // ------------------------------------------------------------ Search
 
     private void setupSearch(View root) {
         adapter = new ArrayAdapter<>(requireContext(),
@@ -123,12 +128,11 @@ public class CampusMapFragment extends Fragment {
             else cardResults.setVisibility(View.GONE);
         });
 
-        // Keyboard ka search button: pehla result chun lo
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (!shown.isEmpty()) {
                 selectByName(shown.get(0));
             } else {
-                Toast.makeText(requireContext(), "Ye jagah nahi mili", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Place not found", Toast.LENGTH_SHORT).show();
             }
             return true;
         });
@@ -147,19 +151,12 @@ public class CampusMapFragment extends Fragment {
         String query = q.trim().toLowerCase(Locale.ROOT);
 
         shown.clear();
-        if (query.isEmpty() && !etSearch.hasFocus()) {
-            adapter.notifyDataSetChanged();
-            cardResults.setVisibility(View.GONE);
-            return;
-        }
         for (CampusMapView.Spot s : SPOTS) {
-            if (query.isEmpty() || s.name.toLowerCase(Locale.ROOT).contains(query)) {
-                shown.add(s.name);
-            }
+            if (s.name.toLowerCase(Locale.ROOT).contains(query)) shown.add(s.name);
         }
         adapter.notifyDataSetChanged();
 
-        if (shown.isEmpty()) {
+        if (shown.isEmpty() || (query.isEmpty() && !etSearch.hasFocus())) {
             cardResults.setVisibility(View.GONE);
             return;
         }
@@ -173,13 +170,13 @@ public class CampusMapFragment extends Fragment {
         showName(name);
         for (CampusMapView.Spot s : SPOTS) {
             if (s.name.equals(name)) {
-                mapView.selectSpot(s, true); // zoom karke us jagah par le jao
+                mapView.selectSpot(s, true);
                 break;
             }
         }
+        showRooms(name);
     }
 
-    // Search box mein naam likho (bina list dobara khole), keyboard band karo
     private void showName(String name) {
         ignoreText = true;
         etSearch.setText(name);
@@ -191,6 +188,47 @@ public class CampusMapFragment extends Fragment {
                 requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) imm.hideSoftInputFromWindow(etSearch.getWindowToken(), 0);
         cardResults.setVisibility(View.GONE);
+    }
+
+    // Popup only for places that have room data
+    private void showRooms(String building) {
+        String data = RoomSchedule.statusFor(building);
+        if (data.startsWith("Is building")) return;
+
+        View dialog = getLayoutInflater().inflate(R.layout.dialog_rooms, null);
+        LinearLayout list = dialog.findViewById(R.id.roomList);
+        list.removeAllViews();
+
+        for (String block : data.split("\n\n")) {
+            String[] parts = block.split("\n", 2);
+            View row = getLayoutInflater().inflate(R.layout.item_room, list, false);
+            TextView room = row.findViewById(R.id.tvRoom);
+            TextView status = row.findViewById(R.id.tvStatus);
+            room.setText(parts[0]);
+
+            if (parts.length < 2) { // floor heading
+                room.setTextSize(18);
+                status.setVisibility(View.GONE);
+            } else {
+                boolean busy = parts[1].startsWith("🔴");
+                status.setText(parts[1].replace("🔴 ", "").replace("🟢 ", ""));
+                status.setTextColor(Color.parseColor(busy ? "#791F1F" : "#27500A"));
+                status.setBackgroundColor(Color.parseColor(busy ? "#FCEBEB" : "#EAF3DE"));
+            }
+            list.addView(row);
+        }
+
+        ((TextView) dialog.findViewById(R.id.tvBuilding)).setText(building);
+
+        AlertDialog popup = new AlertDialog.Builder(requireContext())
+                .setView(dialog)
+                .create();
+        dialog.findViewById(R.id.btnClose).setOnClickListener(v -> popup.dismiss());
+        popup.show();
+
+        if (popup.getWindow() != null) {
+            popup.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
     }
 
     private int dp(int v) {
