@@ -458,7 +458,12 @@ public class FacultyMakeupBookingActivity extends AppCompatActivity {
                 holder.btnActionBook.setBackgroundTintList(ColorStateList.valueOf(DISABLED_GRAY));
             }
 
-            holder.btnActionBook.setOnClickListener(v -> listener.onRoomClick(holder.getAdapterPosition()));
+            holder.btnActionBook.setOnClickListener(v -> {
+                int pos = holder.getBindingAdapterPosition();
+                if (pos != RecyclerView.NO_POSITION) {
+                    listener.onRoomClick(pos);
+                }
+            });
         }
 
         @Override

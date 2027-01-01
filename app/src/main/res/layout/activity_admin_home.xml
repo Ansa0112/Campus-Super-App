@@ -204,21 +204,6 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Manage timetable (admin only) -->
-            <TextView
-                android:id="@+id/btnManageTimetable"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginBottom="22dp"
-                android:background="#FFFFFF"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="Manage Timetable"
-                android:textColor="#1E295B"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
             <!-- Overview Heading -->
             <TextView
                 android:layout_width="match_parent"
@@ -597,6 +582,7 @@
 
         </LinearLayout>
     </ScrollView>
+
     <!-- Bottom Navigation Bar -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavigation"
@@ -608,4 +594,5 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

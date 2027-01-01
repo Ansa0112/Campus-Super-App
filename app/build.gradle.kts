@@ -54,6 +54,9 @@ dependencies {
     // Google Maps (Campus Map feature)
     implementation("com.google.android.gms:play-services-maps:19.2.0")
 
+    // PDF Text Extraction
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+
     // Testing
     testImplementation("junit:junit:4.13.2")
     testImplementation(libs.junit)
